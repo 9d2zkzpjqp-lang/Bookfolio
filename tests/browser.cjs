@@ -13,7 +13,7 @@ const fixture = {
     author: 'Percival Everett',
     notes,
     id: randomUUID(),
-    rating: 4.5,
+    rating: notes === 'A' ? 4.5 : null,
     pages: 300,
     started_at: '2026-02-01',
     status: 'finished',
@@ -223,6 +223,10 @@ async function run() {
       assert.match(await p.innerText('.rating-line'), /★★★★½.*4,5/);
       await p.keyboard.press('Escape');
       assert.equal(await p.locator('.sheet.open').count(), 0);
+      await p.click(`.book-card[data-book-id="${result.books[1].id}"]`);
+      const unrated = p.getByRole('img', { name: 'Noch nicht bewertet' });
+      assert.equal(await unrated.innerText(), '☆☆☆☆☆');
+      await p.keyboard.press('Escape');
       await p.click('[data-action=open-settings]');
       await shot(width + '-settings');
       await p.locator('.settings-group summary').filter({ hasText: 'Darstellung' }).click();

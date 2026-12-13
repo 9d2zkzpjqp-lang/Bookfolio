@@ -940,7 +940,7 @@ function renderDetail() {
  <div><p class="eyebrow">${esc([b.genres?.[0] || FORMAT_LABELS[b.format], b.published_year].filter(Boolean).join(' · '))}</p>
  <h2 class="${/\S{14,}/.test(b.title) ? 'long-word' : ''}">${esc(b.title)}</h2>
  ${b.author ? `<button class="author-link" data-author-open="${encodeURIComponent(b.author)}">${esc(b.author)}</button>` : ''}
- <div class="rating-line">${stars} <span>${b.rating ? Number(b.rating).toLocaleString('de-DE') + ' / 5' : 'Noch nicht bewertet'}</span></div>
+ <div class="rating-line" role="img" aria-label="${b.rating ? Number(b.rating).toLocaleString('de-DE') + ' von 5 Sternen' : 'Noch nicht bewertet'}">${stars}${b.rating ? ` <span>${Number(b.rating).toLocaleString('de-DE')} / 5</span>` : ''}</div>
  <div class="status-picker"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg><select id="readingStatus" aria-label="Lesestatus">${options}</select>
  <svg class="journal-icon status-arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
  </div></div>

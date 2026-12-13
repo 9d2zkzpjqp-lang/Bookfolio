@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Ohne Bewertung zeigt der Buchkopf nur fünf leere Sterne. Der Hinweis bleibt für Screenreader verfügbar.
+
 - Der Lesestatus steht direkt unter der Bewertung. Das Cover ist größer, bei langen Titeln und schmalen Geräten bleibt Platz für die Schrift. Startdatum und Seitenfortschritt erscheinen bei laufender Lektüre unter dem Buchkopf.
 
 ## V0.8.0-rc14 · 13. Dezember 2026
