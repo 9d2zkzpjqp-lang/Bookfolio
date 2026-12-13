@@ -36,6 +36,7 @@ const server = http.createServer((req, res) => {
     'content-type',
     {
       js: 'text/javascript',
+      ttf: 'font/ttf',
       css: 'text/css',
       html: 'text/html',
       webmanifest: 'application/manifest+json',
@@ -134,26 +135,46 @@ async function run() {
       if (output) await p.screenshot({ path: path.join(output, name + '.png') });
     };
     for (const [width, height] of [
+      [320, 690],
       [390, 844],
       [820, 1180],
       [1440, 900],
     ]) {
       await p.setViewportSize({ width, height });
       await shot(width + '-library');
+      assert.ok(await p.locator('.filter-row-wrap').evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await p.click('.library-header [data-layout=list]');
+      assert.equal(await p.locator('.book-list .book-card').count(), 2);
+      assert.match(await p.innerText('.book-list'), /1 Zitat/);
+      await shot(width + '-list');
+      if (width === 390) {
+        await p.reload();
+        await p.waitForSelector('.book-list .book-card');
+        await p.click('[data-filter=finished]');
+        assert.equal(await p.locator('.book-list .book-card').count(), 2);
+        await p.click('[data-filter=all]');
+      }
       await p.locator('.book-card').first().click();
       await shot(width + '-book');
       const section = p.locator('.quote-summary');
       assert.equal(await section.locator('button').count(), 2);
-      const [add, upload] = await section.locator('button').evaluateAll(nodes =>
-        nodes.map(node => node.getBoundingClientRect().toJSON()));
+      const [add, upload] = await section
+        .locator('button')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
       assert.ok(Math.abs(add.width - upload.width) < 1 && add.height === upload.height);
-      assert.ok(add.height >= 44 && add.right < upload.left);
-      if (output) await section.screenshot({path: path.join(output, width + '-quotes.png')});
+      assert.ok(add.height >= 44);
+      if (width === 320) assert.ok(add.bottom < upload.top && add.left === upload.left);
+      else assert.ok(add.right < upload.left);
+      if (output) await section.screenshot({ path: path.join(output, width + '-quotes.png') });
       assert.match(await p.innerText('.rating-line'), /★★★★½.*4,5/);
       await p.keyboard.press('Escape');
       assert.equal(await p.locator('.sheet.open').count(), 0);
       await p.click('[data-action=open-settings]');
       await shot(width + '-settings');
+      await p.locator('.settings-group summary').filter({ hasText: 'Darstellung' }).click();
+      await p.click('#settingsSheet [data-layout=grid]');
+      assert.equal(await p.getAttribute('.library-header [data-layout=grid]', 'aria-pressed'), 'true');
+      await p.locator('.settings-group summary').filter({ hasText: 'Darstellung' }).click();
       await p.keyboard.press('Escape');
       await p.click('[data-nav=stats]');
       await shot(width + '-stats');
@@ -181,8 +202,10 @@ async function run() {
     assert.equal((await snapshot()).quotes.length, 2);
     await p.keyboard.press('Escape');
     await p.locator('.book-card').first().click();
-    const target = await p.locator('.quote-actions [data-quote-action=pick-file]').getAttribute('data-quote-book');
-    assert.equal((await snapshot()).quotes.find(q => q.body === 'Erstes Zitat').book_id, target);
+    const target = await p
+      .locator('.quote-actions [data-quote-action=pick-file]')
+      .getAttribute('data-quote-book');
+    assert.equal((await snapshot()).quotes.find((q) => q.body === 'Erstes Zitat').book_id, target);
     const [importer] = await Promise.all([
       p.waitForEvent('filechooser'),
       p.click('.quote-actions [data-quote-action=pick-file]'),
@@ -197,8 +220,8 @@ async function run() {
     await p.waitForSelector('.quotes-toolbar');
     const imported = (await snapshot()).quotes;
     assert.equal(imported.length, 3);
-    assert.equal(imported.find(q => q.body === 'Aus Yomu importiert').book_id, target);
-    assert.equal(imported.find(q => q.body === 'Zitat B').book_id, fixture.books[1].id);
+    assert.equal(imported.find((q) => q.body === 'Aus Yomu importiert').book_id, target);
+    assert.equal(imported.find((q) => q.body === 'Zitat B').book_id, fixture.books[1].id);
     console.log('Manual quote and Yomu import assigned to the selected edition OK');
     await p.keyboard.press('Escape');
     await p.locator('.book-card').first().click();
@@ -252,6 +275,7 @@ async function run() {
     await c.reload();
     await c.click('[data-action=open-settings]');
     await c.waitForSelector('[data-retry]');
+    await c.click('#authSettingsCard > summary');
     await Promise.all([c.waitForEvent('load'), c.click('#signOutButton')]);
     assert.equal(await c.locator('.book-card').count(), 0);
     assert.ok(!(await c.innerText('body')).includes('Privat'));

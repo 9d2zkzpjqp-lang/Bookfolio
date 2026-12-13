@@ -1,14 +1,15 @@
 # Bookfolio
 
-Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. Der Entwicklungsstand **V0.8.0-rc12-dev** basiert auf rc11.
+Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. **V0.8.0-rc12 · Lesejournal Klassik**
 
 ## Bedienung
 
+- Neben **Bibliothek** zwischen Covern und Liste wechseln. Bookfolio merkt sich die Ansicht auf diesem Gerät. Die aktuelle Seite lässt sich bei der laufenden Lektüre und direkt im Buch ändern.
 - Über **Neu** in Apple Books und Open Library suchen, die ISBN verwenden oder selbst einen Eintrag anlegen. Google Books ergänzt die Suche. Externe Dienste erhalten bibliografische Suchanfragen.
 - Im Buch den Lesestatus auswählen. Für die Jahresstatistik zählen abgeschlossene Bücher mit passendem Enddatum. Beim Statuswechsel bleibt ein früheres Enddatum erhalten.
 - Unter **Buchmenü → Cover & Buchdaten ergänzen** den Vorschlag prüfen. Die Sammelsuche bearbeitet bis zu zwölf Bücher. Eine fehlende ISBN wird dabei nicht geraten.
 - Zitate direkt am Buch eingeben oder über Yomu-Markdown und deutschsprachige Notulator-TXT-Einzelausgaben importieren.
-- Unter **Einstellungen → Vollständiges Backup** Bücher und Zitate als JSON sichern. Dateien enthalten private Texte im Klartext. Cover sind als Verweise enthalten. Der reine Bücherexport enthält keine Zitate.
+- Unter **Mehr → Datensicherung → Komplett sichern** Bücher und Zitate als JSON sichern. Dateien enthalten private Texte im Klartext. Cover sind als Verweise enthalten. Der reine Bücherexport enthält keine Zitate.
 
 ## Daten und Wiederherstellung
 

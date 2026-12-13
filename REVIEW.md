@@ -1,5 +1,11 @@
 # Bookfolio – Technischer Review
 
+## Lesejournal Klassik · rc12
+
+tests/browser.cjs prüft in Chromium die Bibliothek, die Anzahl der Listeneinträge und Zitate, die Breite der Filterleiste, die Buchansicht und den Ansichtswechsel über „Darstellung“. Auf 390 px wird auch nach dem Neuladen die Listenansicht erwartet. Die Statusfilter stehen auf schmalen Geräten in zwei Zeilen, damit auch Wunschliste und abgebrochene Bücher sichtbar bleiben.
+
+Sichtprüfung mit Beispieldaten bei 320, 390, 820 und 1440 CSS-Pixeln. WebKit, VoiceOver und installierte iOS-PWA auf echten Geräten bleiben offen. Keine Änderung an Schema oder Synchronisationsprotokoll.
+
 ## Zitate in der Buchansicht
 
 Browserprüfung für Anordnung, Mindesthöhe, Dateiauswahl, manuelle Eingabe und Yomu-Import bei zwei gleichnamigen Ausgaben in tests/browser.cjs ergänzt.

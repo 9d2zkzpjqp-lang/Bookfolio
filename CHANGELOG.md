@@ -1,8 +1,11 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht · V0.8.0-rc12-dev
+## V0.8.0-rc12 · 13. Dezember 2026
 
-Zitate in der Buchansicht über zwei gleich große Schaltflächen hinzufügen oder importieren. Das doppelte Plus entfällt.
+- Lesejournal Klassik mit warmem Hintergrund, lokal eingebundener DM Sans und gruppierten Einstellungen.
+- Cover- und Listenansicht mit lokal gespeicherter Auswahl. Die Liste zeigt Bewertungen und Hinweise zu Notizen und Zitaten.
+- Kompakte laufende Lektüre, Seitenangabe auch in der Buchansicht und direkter Einstieg in die Notizen. Zweispaltige Buchansicht auf großen Bildschirmen.
+- Zitate in der Buchansicht über zwei gleich große Schaltflächen hinzufügen oder importieren. Das doppelte Plus entfällt.
 
 ## V0.8.0-rc11 · 13. Dezember 2026
 

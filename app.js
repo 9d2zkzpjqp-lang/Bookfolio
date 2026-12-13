@@ -1,15 +1,15 @@
-import { accountForms } from './auth.js?v=0.8.0-rc12-dev';
-import { renderStatistics } from './statistics.js?v=0.8.0-rc12-dev';
-import { normalizeBook } from './books.js?v=0.8.0-rc12-dev';
+import { accountForms } from './auth.js?v=0.8.0-rc12';
+import { renderStatistics } from './statistics.js?v=0.8.0-rc12';
+import { normalizeBook } from './books.js?v=0.8.0-rc12';
 import {
   IMPORT_FIELDS,
   duplicateBook,
   validateBook,
   validateBackup,
   planBackup,
-} from './backup.js?v=0.8.0-rc12-dev';
-import { openSheet, hideDialogs, initDialogs } from './dialogs.js?v=0.8.0-rc12-dev';
-import { perlentaucherLinkForBook } from './reviews.js?v=0.8.0-rc12-dev';
+} from './backup.js?v=0.8.0-rc12';
+import { openSheet, hideDialogs, initDialogs } from './dialogs.js?v=0.8.0-rc12';
+import { perlentaucherLinkForBook } from './reviews.js?v=0.8.0-rc12';
 import {
   ownerKey,
   loadLibrary,
@@ -18,20 +18,17 @@ import {
   same,
   changes,
   mergeChanges,
-} from './data.js?v=0.8.0-rc12-dev';
-import { completedIn, statusPatch, stars as starText } from './books.js?v=0.8.0-rc12-dev';
-import {
-  normalizeBookDescription,
-  prepareDescriptionForDisplay,
-} from './description-text.js?v=0.8.0-rc12-dev';
+} from './data.js?v=0.8.0-rc12';
+import { completedIn, statusPatch, stars as starText } from './books.js?v=0.8.0-rc12';
+import { normalizeBookDescription, prepareDescriptionForDisplay } from './description-text.js?v=0.8.0-rc12';
 import {
   lookupBookMetadata,
   makeMetadataPatch,
   missingFields,
   searchBookCatalog,
   lookupSelectedCatalogBook,
-} from './metadata.js?v=0.8.0-rc12-dev';
-const APP_BUILD = 'V0.8.0-rc12-dev';
+} from './metadata.js?v=0.8.0-rc12';
+const APP_BUILD = 'V0.8.0-rc12';
 const CONFIG = window.BOOKSHELF_CONFIG || {},
   SUPABASE_JS_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/+esm',
   LOCAL_KEY = 'meine-bibliothek-v02',
@@ -790,36 +787,93 @@ function coverImg(b, c = '') {
   const f = fallbackCover(b);
   return `<img loading="lazy" decoding="async" class="${c}" src="${esc(b.cover_url || f)}" alt="Cover von ${esc(b.title)}" referrerpolicy="no-referrer" data-fallback="${esc(f)}">`;
 }
+const layoutKey = 'bookfolio-library-layout';
+let layout = 'grid';
+try {
+  if (localStorage.getItem(layoutKey) === 'list') layout = 'list';
+} catch {
+  /* The switch also works without persistent storage. */
+}
+
+function chooseLayout(next) {
+  layout = next;
+  try {
+    localStorage.setItem(layoutKey, next);
+  } catch {
+    toast('Ansicht nur für diese Sitzung geändert');
+  }
+  renderLibrary();
+}
+
+function progress(book) {
+  if (!book.pages) return '';
+  const pct = Math.min(100, Math.round(((book.current_page || 0) * 100) / book.pages));
+  return `<div class="progress-track"><span style="width:${pct}%"></span></div>
+ <div class="journal-progress" data-quick-control>
+ <label>Seite <input data-quick-page="${esc(book.id)}" type="number" inputmode="numeric" min="0" max="${book.pages}" value="${book.current_page || 0}" aria-label="Aktuelle Seite in ${esc(book.title)}"> von ${book.pages}</label>
+ <strong>${pct} %</strong></div>`;
+}
+function listInfo(book, count) {
+  const facts = [
+    book.status === 'reading' && book.pages
+      ? `Seite ${book.current_page || 0} von ${book.pages}`
+      : STATUS_LABELS[book.status],
+  ];
+  if (count) facts.push(count === 1 ? '1 Zitat' : count + ' Zitate');
+  if (book.notes?.trim()) facts.push('Notiz');
+  return esc(facts.join(' · '));
+}
 function renderLibrary() {
   const year = CURRENT_YEAR,
     done = state.books.filter((b) => completedIn(b, year)).length;
-  $('#libraryMeta').textContent = `${state.books.length} Bücher · ${done} dieses Jahr`;
+  $('#libraryMeta').textContent =
+    `${state.books.length} ${state.books.length === 1 ? 'Buch' : 'Bücher'} · ${done} dieses Jahr gelesen`;
   const authorBar = $('#activeAuthorBar');
   authorBar.classList.toggle('hidden', state.activeAuthor === 'all');
   authorBar.innerHTML =
     state.activeAuthor === 'all'
       ? ''
       : `<span>Autorfilter:</span><button data-action="clear-author" aria-label="Autorfilter entfernen">${esc(state.activeAuthor)} ×</button>`;
-  $$('#statusFilters .chip').forEach((c) =>
-    c.classList.toggle('active', c.dataset.filter === state.activeFilter),
+  $$('[data-layout]').forEach((btn) =>
+    btn.setAttribute('aria-pressed', String(btn.dataset.layout === layout)),
   );
+  $$('#statusFilters .chip').forEach((btn) => {
+    const active = btn.dataset.filter === state.activeFilter;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
   const reading = state.books.filter((b) => b.status === 'reading').slice(0, 3);
-  $('#currentReadingSection').classList.toggle('hidden', !reading.length);
+  $('#currentReadingSection').classList.toggle(
+    'hidden',
+    !reading.length ||
+      state.activeFilter !== 'all' ||
+      state.activeAuthor !== 'all' ||
+      state.activeFormat !== 'all' ||
+      !!state.searchQuery,
+  );
   $('#currentReadingCards').innerHTML = reading
-    .map((b) => {
-      const pct = b.pages ? Math.min(100, Math.round(((b.current_page || 0) / b.pages) * 100)) : 0,
-        rem = b.pages ? Math.max(0, b.pages - (b.current_page || 0)) : null,
-        quick = b.pages
-          ? `<div class="quick-progress" data-quick-control><span>Seite</span><input data-quick-page="${b.id}" type="number" inputmode="numeric" min="0" max="${b.pages}" value="${b.current_page || 0}" aria-label="Aktuelle Seite in ${esc(b.title)}"><span class="quick-progress-total">/ ${b.pages}</span></div>`
-          : '';
-      return `<article class="current-card" data-book-id="${b.id}">${coverImg(b)}<div class="current-card-main"><h3><button class="current-title" data-book-id="${b.id}">${esc(b.title)}</button></h3><p class="author">${esc(b.author || '')}</p><div class="progress-track"><span style="width:${pct}%"></span></div><div class="progress-meta"><span>${pct}%</span><span>${rem !== null ? `noch ca. ${rem} Seiten` : fmtDate(b.started_at)}</span></div>${quick}</div></article>`;
-    })
+    .map(
+      (b) => `
+ <article class="current-card" data-book-id="${esc(b.id)}">
+ ${coverImg(b)}
+ <div class="current-card-main"><p class="eyebrow">Gerade lese ich</p>
+ <h3><button class="current-title" data-book-id="${esc(b.id)}">${esc(b.title)}</button></h3>
+ <p class="author">${esc(b.author || '')}</p>${progress(b)}</div></article>`,
+    )
     .join('');
   const books = filteredBooks();
+  const list = layout === 'list',
+    counts = new Map();
+  if (list) for (const q of state.quotes) counts.set(q.book_id, (counts.get(q.book_id) || 0) + 1);
+  $('#bookGrid').classList.toggle('book-list', list);
   $('#bookGrid').innerHTML = books
     .map(
-      (b) =>
-        `<button type="button" class="book-card" data-book-id="${b.id}"><div class="cover-wrap">${coverImg(b)}${b.status === 'reading' ? '<span class="cover-badge">Lese ich</span>' : ''}</div><h3>${esc(b.title)}</h3><p>${esc(b.author || '')}</p></button>`,
+      (b) => `
+ <button type="button" class="book-card" data-book-id="${esc(b.id)}">
+ <span class="cover-wrap">${coverImg(b)}</span>
+ <span class="card-copy"><strong>${esc(b.title)}</strong><span>${esc(b.author || '')}</span>
+ ${list ? `<small>${listInfo(b, counts.get(b.id))}</small>` : ''}</span>
+ ${list && b.rating ? `<span class="list-rating" aria-label="${Number(b.rating).toLocaleString('de-DE')} von 5 Sternen">${starText(b.rating)}</span>` : ''}</button>`,
     )
     .join('');
   $('#emptyState').classList.toggle('hidden', !!books.length);
@@ -870,17 +924,34 @@ function renderDetail() {
       b.status === 'reading' && b.pages
         ? `<div class="fact-row"><dt>Aktuelle Seite</dt><dd>${b.current_page || 0} / ${b.pages}</dd></div>`
         : '';
-  $('#detailContent').innerHTML =
-    `<div class="detail-hero"><button class="detail-close-button" data-action="close-detail" aria-label="Zurück zur Bibliothek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg></button><div class="detail-hero-bg" style="background-image:url('${esc(b.cover_url || '')}')"></div>${coverImg(b, 'detail-cover')}</div><div class="detail-body"><div class="detail-topline"><div class="detail-title"><h2>${esc(b.title)}</h2><p class="author"><button class="author-link" data-author-open="${encodeURIComponent(b.author || '')}" aria-label="Alle Bücher von ${esc(b.author || '')} anzeigen">${esc(b.author || '')}</button></p><div class="rating-line">${stars} <span>${b.rating ? `${Number(b.rating).toFixed(1).replace('.', ',')} / 5` : 'Noch nicht bewertet'}</span></div></div><div class="book-menu-area"><button class="icon-button" data-action="book-menu-toggle" aria-label="Buchmenü öffnen">•••</button><div class="book-menu hidden" id="bookMenu"><button data-meta-action="open" type="button">Cover &amp; Buchdaten ergänzen</button><button data-action="edit-book" type="button">Bearbeiten</button></div></div></div>${tags ? `<div class="tag-row">${tags}</div>` : ''}<label class="status-row">Lesestatus<select id="readingStatus" aria-label="Lesestatus">${Object.entries(
-      STATUS_LABELS,
-    )
-      .filter(([k]) => k !== 'all')
-      .map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`)
-      .join(
-        '',
-      )}</select></label>${renderSummarySection(b)}<details class="bibliography"><summary>Buchinformationen</summary><dl class="detail-facts"><div class="fact-row"><dt>Startdatum</dt><dd>${fmtDate(b.started_at)}</dd></div><div class="fact-row"><dt>Enddatum</dt><dd>${fmtDate(b.finished_at)}</dd></div><div class="fact-row"><dt>Seitenzahl</dt><dd>${b.pages || '–'}</dd></div>${progressFact}<div class="fact-row"><dt>Format</dt><dd>${esc(FORMAT_LABELS[b.format] || b.format || '–')}</dd></div><div class="fact-row"><dt>Sprache</dt><dd>${esc(b.language || '–')}</dd></div><div class="fact-row"><dt>Erscheinungsjahr</dt><dd>${b.published_year || '–'}</dd></div><div class="fact-row"><dt>ISBN</dt><dd>${esc(b.isbn || '–')}</dd></div></dl></details>${renderReviewsSection(b)}<div class="detail-block"><h3>Meine Notizen</h3><div class="notes-box">${esc(b.notes || 'Noch keine Notizen.')}</div></div>${renderQuotePreview(b)}<div class="detail-actions"><button class="small-button" data-meta-action="open">Buchdaten ergänzen</button><button class="small-button" data-action="edit-book">Bearbeiten</button><button class="small-button" data-action="mark-finished">Als gelesen markieren</button><button class="small-button danger-button" data-action="delete-book">Löschen</button></div></div>`;
+  const options = Object.entries(STATUS_LABELS)
+    .filter(([k]) => k !== 'all')
+    .map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`)
+    .join('');
+  $('#detailContent').innerHTML = `
+ <div class="journal-bar"><button data-action="close-detail"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${state.currentView === 'stats' ? 'Statistik' : 'Bibliothek'}</button><div class="book-menu-area"><button class="icon-button" data-action="book-menu-toggle" aria-label="Buchmenü öffnen">•••</button><div class="book-menu hidden" id="bookMenu"><button data-meta-action="open" type="button">Cover &amp; Buchdaten ergänzen</button><button data-action="edit-book" type="button">Bearbeiten</button></div></div></div>
+ <div class="journal-intro">${coverImg(b, 'journal-cover')}
+ <div><p class="eyebrow">${esc([b.genres?.[0] || FORMAT_LABELS[b.format], b.published_year].filter(Boolean).join(' · '))}</p>
+ <h2>${esc(b.title)}</h2>
+ ${b.author ? `<button class="author-link" data-author-open="${encodeURIComponent(b.author)}">${esc(b.author)}</button>` : ''}
+ <div class="rating-line">${stars} <span>${b.rating ? Number(b.rating).toLocaleString('de-DE') + ' / 5' : 'Noch nicht bewertet'}</span></div>
+ </div></div>
+ <div class="journal-body">
+ <div class="journal-status"><div><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg><select id="readingStatus" aria-label="Lesestatus">${options}</select>
+ <span>${b.status === 'reading' && b.started_at ? 'Seit ' + fmtDate(b.started_at) : ''}</span></div>
+ ${b.status === 'reading' ? progress(b) : ''}</div>
+ ${renderSummarySection(b)}
+ <section class="journal-notes"><h3>Meine Notizen<button aria-label="Notizen bearbeiten" data-action="edit-notes"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button></h3>
+ <p>${esc(b.notes || 'Noch keine Notizen.')}</p></section>
+ ${renderQuotePreview(b)}
+ ${tags ? `<div class="tag-row">${tags}</div>` : ''}
+ <details class="bibliography"><summary>Buchinformationen</summary><dl class="detail-facts"><div class="fact-row"><dt>Startdatum</dt><dd>${fmtDate(b.started_at)}</dd></div><div class="fact-row"><dt>Enddatum</dt><dd>${fmtDate(b.finished_at)}</dd></div><div class="fact-row"><dt>Seitenzahl</dt><dd>${b.pages || '–'}</dd></div>${progressFact}<div class="fact-row"><dt>Format</dt><dd>${esc(FORMAT_LABELS[b.format] || b.format || '–')}</dd></div><div class="fact-row"><dt>Sprache</dt><dd>${esc(b.language || '–')}</dd></div><div class="fact-row"><dt>Erscheinungsjahr</dt><dd>${b.published_year || '–'}</dd></div><div class="fact-row"><dt>ISBN</dt><dd>${esc(b.isbn || '–')}</dd></div></dl></details>
+ ${renderReviewsSection(b)}
+ <div class="detail-actions"><button class="small-button" data-meta-action="open">Buchdaten ergänzen</button><button class="small-button" data-action="edit-book">Bearbeiten</button><button class="small-button" data-action="mark-finished">Als gelesen markieren</button><button class="small-button danger-button" data-action="delete-book">Löschen</button></div>
+ </div>`;
 }
 function editBookInline() {
+  $('#detailSheet').scrollTop = 0;
   const b = state.books.find((x) => x.id === state.activeBookId);
   if (!b) return;
   const commonTags = [
@@ -1399,6 +1470,10 @@ function updateSyncCard() {
       'beforeend',
       `<p>Lokaler Entwurf · ${esc(d.next.title)}</p><button class="small-button" data-retry="${d.key}">Abgleichen</button> <button class="text-button" data-download="${d.key}">Sichern</button> <button class="text-button" data-discard="${d.key}">Verwerfen</button>`,
     );
+  e.insertAdjacentHTML(
+    'afterbegin',
+    '<svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9H6M9 13l2 2 4-4"/></svg>',
+  );
   $('#authSettingsCard').hidden = !cloud;
   $('#authControls')?.classList.toggle('hidden', !!state.user);
   $('#passwordChangeSection')?.classList.toggle('hidden', !state.user);
@@ -1467,6 +1542,11 @@ async function importJson(file) {
   }
 }
 function bindEvents() {
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-layout]');
+    if (button) chooseLayout(button.dataset.layout);
+  });
+
   document.addEventListener(
     'error',
     (e) => {
@@ -1563,8 +1643,16 @@ function bindEvents() {
     }
     const a = e.target.closest('[data-action]')?.dataset.action;
     if (!a) return;
-    if (a === 'open-add') {
+    if (a === 'open-sort') {
+      renderOverlayFilters();
+      openSheet('#searchSheet');
+      $('#sortSelect').focus();
+    } else if (a === 'edit-notes') {
+      editBookInline();
+      $('#editBookForm [name=notes]').focus();
+    } else if (a === 'open-add') {
       if (!requireAccount()) {
+        $('#authSettingsCard').open = true;
         openSheet('#settingsSheet');
         return;
       }
@@ -1577,6 +1665,7 @@ function bindEvents() {
       setTimeout(() => $('#globalSearchInput').focus(), 300);
     } else if (a === 'open-settings') {
       updateSyncCard();
+      $('#authSettingsCard').open = cloud && !state.user;
       openSheet('#settingsSheet');
     } else if (a === 'open-authors') {
       renderAuthors();
@@ -1642,6 +1731,7 @@ function bindEvents() {
       renderLibrary();
       toast(`Seite ${n} gespeichert`);
     }
+    if (state.activeBookId === b.id && $('#detailSheet.open .journal-body')) renderDetail();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('[data-quick-page]')) {

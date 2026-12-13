@@ -3,67 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f0e8" />
+    <meta name="theme-color" content="#f5f3ee" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Bookfolio" />
     <title>Bookfolio – Meine Bibliothek</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=0.8.0-rc12-dev" />
+    <link rel="stylesheet" href="styles.css?v=0.8.0-rc12" />
   </head>
   <body>
     <div id="app" class="app-shell">
       <main class="main-content">
         <section id="libraryView" class="view active" aria-label="Bibliothek">
-          <header class="topbar">
-            <div>
-              <p class="eyebrow">Persönliche Leseliste</p>
-              <h1>Meine Bibliothek</h1>
-              <p id="libraryMeta" class="muted">–</p>
-            </div>
-            <div class="top-actions">
-              <button class="icon-button" data-action="open-global-search" aria-label="Suchen" title="Suchen">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="11" cy="11" r="6.5"></circle>
-                  <path d="m16 16 4.2 4.2"></path>
+          <header class="library-header">
+            <div class="journal-tools">
+              <p class="eyebrow">
+                <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14" />
+                </svg>
+                Bookfolio
+              </p>
+              <button aria-label="Suchen und filtern" data-action="open-global-search">
+                <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" />
                 </svg>
               </button>
-              <button
-                class="icon-button"
-                data-action="open-stats"
-                aria-label="Statistiken"
-                title="Statistiken"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8"></path></svg>
-              </button>
-              <button
-                class="icon-button primary-soft"
-                data-action="open-add"
-                aria-label="Buch hinzufügen"
-                title="Buch hinzufügen"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              <button aria-label="Sortieren" data-action="open-sort">
+                <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h12M3 12h8M3 18h5M18 9v11m-3-3 3 3 3-3" />
+                </svg>
               </button>
             </div>
-          </header>
-
-          <section
-            id="currentReadingSection"
-            class="current-reading-section"
-            aria-labelledby="currentHeading"
-          >
-            <div class="section-heading-row">
-              <div>
-                <p class="eyebrow">Aktuell</p>
-                <h2 id="currentHeading">Gerade lese ich</h2>
+            <div class="journal-title">
+              <h1>Bibliothek</h1>
+              <div class="layout-switch" role="group" aria-label="Bibliotheksansicht">
+                <button data-layout="grid" aria-label="Coveransicht">
+                  <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+                  </svg>
+                </button>
+                <button data-layout="list" aria-label="Listenansicht">
+                  <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5h1M4 12h1M4 19h1M9 5h12M9 12h12M9 19h12" />
+                  </svg>
+                </button>
               </div>
             </div>
+            <p id="libraryMeta" class="muted">–</p>
+          </header>
+          <section id="currentReadingSection" class="current-reading-section" aria-label="Gerade lese ich">
             <div id="currentReadingCards" class="current-reading-cards"></div>
           </section>
 
           <div class="filter-row-wrap">
-            <div id="statusFilters" class="filter-row" role="tablist" aria-label="Bibliotheksfilter">
+            <div id="statusFilters" class="filter-row" role="group" aria-label="Bibliotheksfilter">
               <button class="chip active" data-filter="all">Alle</button>
               <button class="chip" data-filter="reading">Lese ich</button>
               <button class="chip" data-filter="finished">Gelesen</button>
@@ -161,20 +155,21 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8"></path></svg
           ><span>Statistiken</span>
         </button>
-        <button class="nav-item nav-new" data-action="open-add"><span aria-hidden="true">＋</span>Neu</button>
+        <button class="nav-item nav-new" data-action="open-add" aria-label="Buch hinzufügen">
+          <span aria-hidden="true">＋</span>
+        </button>
         <button class="nav-item" data-action="open-global-search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5"></circle>
             <path d="m16 16 4.2 4.2"></path></svg
           ><span>Suche</span>
         </button>
-        <button class="nav-item" data-action="open-settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path>
+        <button class="nav-item" data-action="open-settings" aria-label="Einstellungen">
+          <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
-              d="M19 12a7 7 0 0 0-.1-1.1l2-1.5-2-3.4-2.4 1a7.4 7.4 0 0 0-1.9-1.1L14.3 3h-4.1l-.4 2.9A7.4 7.4 0 0 0 8 7L5.6 6 3.5 9.4l2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .7.1 1.1l-2 1.5 2 3.4 2.4-1a7.4 7.4 0 0 0 1.9 1.1l.4 2.9h4.1l.4-2.9a7.4 7.4 0 0 0 1.9-1.1l2.4 1 2-3.4-2-1.5c.1-.4.1-.7.1-1.1Z"
-            ></path></svg
-          ><span>Einstellungen</span>
+              d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
+            /></svg
+          ><span>Mehr</span>
         </button>
       </nav>
     </div>
@@ -311,212 +306,264 @@
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div>
-          <p class="eyebrow">Synchronisation & Daten</p>
           <h2>Einstellungen</h2>
         </div>
         <button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button>
       </div>
       <div id="syncStatusCard" class="settings-card"></div>
-      <details class="settings-card" id="authSettingsCard" open>
-        <summary>Konto und Anmeldung</summary>
-        <div id="authControls">
-          <p class="muted small">
-            Melde dich auf iPhone, iPad und Mac direkt mit deinem bestehenden Bookfolio-Konto an – ohne
-            E-Mail-Link.
-          </p>
-          <form id="passwordLoginForm" class="auth-password-form">
-            <label class="auth-field-label" for="passwordLoginEmail">E-Mail-Adresse</label>
-            <input
-              id="passwordLoginEmail"
-              type="email"
-              name="username"
-              autocomplete="username"
-              placeholder="deine@email.de"
-              required
-            />
-            <label class="auth-field-label" for="passwordLoginPassword">Passwort</label>
-            <input
-              id="passwordLoginPassword"
-              type="password"
-              name="password"
-              autocomplete="current-password"
-              placeholder="Dein Bookfolio-Passwort"
-              required
-            />
-            <button type="submit" class="primary-button auth-password-submit">Mit Passwort anmelden</button>
-          </form>
-          <p
-            id="passwordLoginFeedback"
-            class="muted small auth-feedback"
-            role="status"
-            aria-live="polite"
-          ></p>
-          <p class="muted small auth-first-time-hint">
-            Noch kein Passwort festgelegt? Öffne Bookfolio in dem Browser, in dem du bereits angemeldet bist,
-            und lege es dort unter Einstellungen fest. <strong>Kein neues Konto erstellen.</strong>
-          </p>
-          <details class="auth-link-details auth-alternatives" id="authAlternativeDetails">
-            <summary>Andere Anmeldewege (E-Mail-Link oder Code)</summary>
+      <h3 class="eyebrow">Persönlich</h3>
+      <div class="settings-group">
+        <details class="settings-card" id="authSettingsCard">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0" /></svg
+            >Mein Konto
+          </summary>
+          <div id="authControls">
             <p class="muted small">
-              Nur erforderlich, wenn du dein Passwort noch nicht einrichten konntest. Magic Links werden aus
-              Mail meist in Safari statt in der Home-Bildschirm-App geöffnet.
+              Melde dich auf iPhone, iPad und Mac direkt mit deinem bestehenden Bookfolio-Konto an – ohne
+              E-Mail-Link.
             </p>
-            <form id="authForm" class="auth-email-form">
-              <label class="auth-field-label" for="authEmail">E-Mail-Adresse</label>
-              <div class="inline-auth">
-                <input
-                  id="authEmail"
-                  type="email"
-                  placeholder="deine@email.de"
-                  autocomplete="email"
-                  required
-                /><button class="small-button" type="submit">E-Mail senden</button>
-              </div>
+            <form id="passwordLoginForm" class="auth-password-form">
+              <label class="auth-field-label" for="passwordLoginEmail">E-Mail-Adresse</label>
+              <input
+                id="passwordLoginEmail"
+                type="email"
+                name="username"
+                autocomplete="username"
+                placeholder="deine@email.de"
+                required
+              />
+              <label class="auth-field-label" for="passwordLoginPassword">Passwort</label>
+              <input
+                id="passwordLoginPassword"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Dein Bookfolio-Passwort"
+                required
+              />
+              <button type="submit" class="primary-button auth-password-submit">Mit Passwort anmelden</button>
             </form>
-            <div id="authVerifySection" class="auth-verify-section">
-              <form id="authOtpForm" class="auth-code-form">
-                <label class="auth-field-label" for="authOtpCode">Anmeldecode aus der E-Mail</label>
+            <p
+              id="passwordLoginFeedback"
+              class="muted small auth-feedback"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <p class="muted small auth-first-time-hint">
+              Noch kein Passwort festgelegt? Öffne Bookfolio in dem Browser, in dem du bereits angemeldet
+              bist, und lege es dort unter Einstellungen fest. <strong>Kein neues Konto erstellen.</strong>
+            </p>
+            <details class="auth-link-details auth-alternatives" id="authAlternativeDetails">
+              <summary>Andere Anmeldewege (E-Mail-Link oder Code)</summary>
+              <p class="muted small">
+                Nur erforderlich, wenn du dein Passwort noch nicht einrichten konntest. Magic Links werden aus
+                Mail meist in Safari statt in der Home-Bildschirm-App geöffnet.
+              </p>
+              <form id="authForm" class="auth-email-form">
+                <label class="auth-field-label" for="authEmail">E-Mail-Adresse</label>
                 <div class="inline-auth">
                   <input
-                    id="authOtpCode"
-                    type="text"
-                    inputmode="numeric"
-                    pattern="[0-9]{6,8}"
-                    minlength="6"
-                    maxlength="8"
-                    autocomplete="one-time-code"
-                    placeholder="6-stelliger Code"
+                    id="authEmail"
+                    type="email"
+                    placeholder="deine@email.de"
+                    autocomplete="email"
                     required
-                  /><button class="small-button" type="submit">Anmelden</button>
+                  /><button class="small-button" type="submit">E-Mail senden</button>
                 </div>
               </form>
-              <p class="muted small auth-hint">
-                Bei der Supabase-Standard-E-Mail wird ein Link statt eines Zahlencodes versendet.
-              </p>
-              <details class="auth-link-details" id="authLinkDetails">
-                <summary>Stattdessen Magic Link einfügen</summary>
-                <p class="muted small">
-                  Den Link aus Mail lange gedrückt halten und kopieren, ohne ihn zu öffnen.
-                </p>
-                <form id="authLinkForm" class="auth-link-form">
-                  <textarea
-                    id="authLinkInput"
-                    rows="2"
-                    placeholder="https://…supabase.co/auth/v1/verify?…"
-                    spellcheck="false"
-                    autocapitalize="off"
-                    autocomplete="off"
-                    required
-                  ></textarea>
-                  <button class="small-button" type="submit">Kopierten Link einlösen</button>
+              <div id="authVerifySection" class="auth-verify-section">
+                <form id="authOtpForm" class="auth-code-form">
+                  <label class="auth-field-label" for="authOtpCode">Anmeldecode aus der E-Mail</label>
+                  <div class="inline-auth">
+                    <input
+                      id="authOtpCode"
+                      type="text"
+                      inputmode="numeric"
+                      pattern="[0-9]{6,8}"
+                      minlength="6"
+                      maxlength="8"
+                      autocomplete="one-time-code"
+                      placeholder="6-stelliger Code"
+                      required
+                    /><button class="small-button" type="submit">Anmelden</button>
+                  </div>
                 </form>
-              </details>
-              <p id="authFeedback" class="muted small auth-feedback" role="status" aria-live="polite"></p>
+                <p class="muted small auth-hint">
+                  Bei der Supabase-Standard-E-Mail wird ein Link statt eines Zahlencodes versendet.
+                </p>
+                <details class="auth-link-details" id="authLinkDetails">
+                  <summary>Stattdessen Magic Link einfügen</summary>
+                  <p class="muted small">
+                    Den Link aus Mail lange gedrückt halten und kopieren, ohne ihn zu öffnen.
+                  </p>
+                  <form id="authLinkForm" class="auth-link-form">
+                    <textarea
+                      id="authLinkInput"
+                      rows="2"
+                      placeholder="https://…supabase.co/auth/v1/verify?…"
+                      spellcheck="false"
+                      autocapitalize="off"
+                      autocomplete="off"
+                      required
+                    ></textarea>
+                    <button class="small-button" type="submit">Kopierten Link einlösen</button>
+                  </form>
+                </details>
+                <p id="authFeedback" class="muted small auth-feedback" role="status" aria-live="polite"></p>
+              </div>
+            </details>
+          </div>
+          <div id="passwordChangeSection" class="hidden">
+            <p class="muted small">
+              Du bist angemeldet. Lege hier ein Passwort für <strong>dieses bestehende Konto</strong> fest.
+              Danach funktioniert die Anmeldung auf dem Home-Bildschirm ganz ohne E-Mail.
+            </p>
+            <form id="passwordChangeForm" class="auth-password-form">
+              <label class="auth-field-label" for="passwordNew">Neues Passwort</label>
+              <input
+                id="passwordNew"
+                type="password"
+                name="new-password"
+                autocomplete="new-password"
+                minlength="12"
+                placeholder="Mindestens 12 Zeichen"
+                required
+              />
+              <label class="auth-field-label" for="passwordConfirm">Passwort bestätigen</label>
+              <input
+                id="passwordConfirm"
+                type="password"
+                name="confirm-password"
+                autocomplete="new-password"
+                minlength="12"
+                placeholder="Passwort wiederholen"
+                required
+              />
+              <button class="small-button" type="submit">Passwort festlegen / ändern</button>
+            </form>
+            <p
+              id="passwordChangeFeedback"
+              class="muted small auth-feedback"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+          <button id="signOutButton" class="text-button hidden" data-action="sign-out">Abmelden</button>
+        </details>
+        <details class="settings-card">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+            >Darstellung
+          </summary>
+          <div class="appearance">
+            Bibliotheksansicht
+            <div class="layout-switch" role="group" aria-label="Bibliotheksansicht">
+              <button data-layout="grid" aria-label="Coveransicht">
+                <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+                </svg>
+              </button>
+              <button data-layout="list" aria-label="Listenansicht">
+                <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 5h1M4 12h1M4 19h1M9 5h12M9 12h12M9 19h12" />
+                </svg>
+              </button>
             </div>
-          </details>
-        </div>
-        <div id="passwordChangeSection" class="hidden">
+          </div>
+        </details>
+      </div>
+      <h3 class="eyebrow">Bibliothek</h3>
+      <div class="settings-group">
+        <details class="settings-card">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14" /></svg
+            >Buchdaten &amp; Cover
+          </summary>
           <p class="muted small">
-            Du bist angemeldet. Lege hier ein Passwort für <strong>dieses bestehende Konto</strong> fest.
-            Danach funktioniert die Anmeldung auf dem Home-Bildschirm ganz ohne E-Mail.
+            Fehlende Cover und Kurzbeschreibungen zuerst bei Apple Books suchen. Open Library ergänzt weitere
+            Buchdaten; Google Books ist nur eine zusätzliche Rückfallquelle. Abruffehler werden angezeigt.
+            Deine persönlichen Angaben bleiben unverändert. Pro Durchlauf werden höchstens 12 Bücher geprüft.
           </p>
-          <form id="passwordChangeForm" class="auth-password-form">
-            <label class="auth-field-label" for="passwordNew">Neues Passwort</label>
-            <input
-              id="passwordNew"
-              type="password"
-              name="new-password"
-              autocomplete="new-password"
-              minlength="12"
-              placeholder="Mindestens 12 Zeichen"
-              required
-            />
-            <label class="auth-field-label" for="passwordConfirm">Passwort bestätigen</label>
-            <input
-              id="passwordConfirm"
-              type="password"
-              name="confirm-password"
-              autocomplete="new-password"
-              minlength="12"
-              placeholder="Passwort wiederholen"
-              required
-            />
-            <button class="small-button" type="submit">Passwort festlegen / ändern</button>
-          </form>
+          <div class="settings-actions">
+            <button class="small-button" data-meta-action="bulk">Fehlende Buchdaten ergänzen</button>
+          </div>
           <p
-            id="passwordChangeFeedback"
-            class="muted small auth-feedback"
+            id="metadataBatchStatus"
+            class="muted small metadata-progress"
             role="status"
             aria-live="polite"
           ></p>
-        </div>
-        <button id="signOutButton" class="text-button hidden" data-action="sign-out">Abmelden</button>
-      </details>
-      <details class="settings-card">
-        <summary>Daten sichern & übernehmen</summary>
-        <p class="muted small">
-          Der JSON-Import ergänzt deine Bibliothek, ohne vorhandene Bücher zu ersetzen. ISBN und Titel/Autor
-          werden auf Dubletten geprüft. Bei bestehender Anmeldung werden neue Bücher zu Supabase übertragen.
-        </p>
-        <div class="settings-actions">
-          <button class="small-button" data-action="export-json">JSON exportieren</button
-          ><label class="small-button file-label"
-            >Bücher importieren<input id="importFile" type="file" accept=".json,application/json" hidden
-          /></label>
-        </div>
-      </details>
-      <details class="settings-card">
-        <summary>Buchdaten & Kurzinhalt</summary>
-        <p class="muted small">
-          Fehlende Cover und Kurzbeschreibungen zuerst bei Apple Books suchen. Open Library ergänzt weitere
-          Buchdaten; Google Books ist nur eine zusätzliche Rückfallquelle. Abruffehler werden angezeigt. Deine
-          persönlichen Angaben bleiben unverändert. Pro Durchlauf werden höchstens 12 Bücher geprüft.
-        </p>
-        <div class="settings-actions">
-          <button class="small-button" data-meta-action="bulk">Fehlende Buchdaten ergänzen</button>
-        </div>
-        <p
-          id="metadataBatchStatus"
-          class="muted small metadata-progress"
-          role="status"
-          aria-live="polite"
-        ></p>
-      </details>
-      <details class="settings-card">
-        <summary>Markierungen & Zitate</summary>
-        <p class="muted small">
-          Tolino-/Notulator-TXT oder Markdown aus Yomu importieren. Kapitel und Quellen bleiben erhalten.
-          Wiederholte Importe legen keine doppelten Zitate an.
-        </p>
-        <div class="settings-actions">
-          <button class="small-button" data-quote-action="pick-file">Markierungen importieren</button>
-        </div>
-      </details>
-      <details class="settings-card">
-        <summary>Vollständiges Backup</summary>
-        <p class="muted small">
-          Sichert Bücher <strong>und</strong> alle Zitate gemeinsam. Ein Import
-          <strong>ergänzt nur fehlende Einträge</strong>, überschreibt aber keine vorhandenen Daten und setzt
-          die Bibliothek nicht auf einen früheren Stand zurück.
-        </p>
-        <div class="settings-actions">
-          <button class="small-button" data-quote-action="export-full">Komplett sichern</button
-          ><label class="small-button file-label"
-            >Backup ergänzen<input type="file" accept=".json" id="backupProxyFile" hidden
-          /></label>
-        </div>
-      </details>
-      <details class="settings-card">
-        <summary>Über diese Version</summary>
-        <p class="muted small">
-          Version · <span id="runtimeBuild">Programmcode wird geladen …</span>
-        </p>
-      </details>
+        </details>
+        <details class="settings-card">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h6v6l-4 5m-2-11v6h6M14 7h6v6l-4 5m-2-11v6h6" /></svg
+            >Markierungen &amp; Zitate
+          </summary>
+          <p class="muted small">
+            Tolino-/Notulator-TXT oder Markdown aus Yomu importieren. Kapitel und Quellen bleiben erhalten.
+            Wiederholte Importe legen keine doppelten Zitate an.
+          </p>
+          <div class="settings-actions">
+            <button class="small-button" data-quote-action="pick-file">Markierungen importieren</button>
+          </div>
+        </details>
+        <details class="settings-card">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            >Import &amp; Export
+          </summary>
+          <p class="muted small">
+            Der JSON-Import ergänzt deine Bibliothek, ohne vorhandene Bücher zu ersetzen. ISBN und Titel/Autor
+            werden auf Dubletten geprüft. Bei bestehender Anmeldung werden neue Bücher zu Supabase übertragen.
+          </p>
+          <div class="settings-actions">
+            <button class="small-button" data-action="export-json">JSON exportieren</button
+            ><label class="small-button file-label"
+              >Bücher importieren<input id="importFile" type="file" accept=".json,application/json" hidden
+            /></label>
+          </div>
+        </details>
+      </div>
+      <h3 class="eyebrow">Sicherheit &amp; App</h3>
+      <div class="settings-group">
+        <details class="settings-card">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9H6M9 13l2 2 4-4" /></svg
+            >Datensicherung
+          </summary>
+          <p class="muted small">
+            Sichert Bücher <strong>und</strong> alle Zitate gemeinsam. Ein Import
+            <strong>ergänzt nur fehlende Einträge</strong>, überschreibt aber keine vorhandenen Daten und
+            setzt die Bibliothek nicht auf einen früheren Stand zurück.
+          </p>
+          <div class="settings-actions">
+            <button class="small-button" data-quote-action="export-full">Komplett sichern</button
+            ><label class="small-button file-label"
+              >Backup ergänzen<input type="file" accept=".json" id="backupProxyFile" hidden
+            /></label>
+          </div>
+        </details>
+        <details class="settings-card">
+          <summary>
+            <svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4" /></svg
+            >Über Bookfolio
+          </summary>
+          <p class="muted small">Version · <span id="runtimeBuild">Programmcode wird geladen …</span></p>
+        </details>
+      </div>
     </section>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="config.js?v=0.8.0-rc12-dev"></script>
-    <script src="quote-parser.js?v=0.8.0-rc12-dev"></script>
-    <script type="module" src="app.js?v=0.8.0-rc12-dev"></script>
+    <script src="config.js?v=0.8.0-rc12"></script>
+    <script src="quote-parser.js?v=0.8.0-rc12"></script>
+    <script type="module" src="app.js?v=0.8.0-rc12"></script>
   </body>
 </html>
