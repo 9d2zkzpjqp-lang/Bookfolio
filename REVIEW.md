@@ -1,5 +1,11 @@
 # Bookfolio – Technischer Review
 
+## Lesekarten, Kurzinhalt und Fortschritt · unveröffentlicht
+
+Die Coverrahmen sind bei 390 CSS-Pixeln 90 × 135 Pixel groß. Quadratische Bilder bis 2048 Pixel Kantenlänge werden nur vergrößert, wenn die äußeren Sechstel vollständig transparent sind. Für externe HTTPS-Bilder kann hierzu eine weitere anonyme Anfrage an dieselbe Bildadresse nötig sein. Die Erkennung wird für bis zu 50 Adressen im Arbeitsspeicher zwischengespeichert. Ohne Lesefreigabe durch den Bildserver oder bei undurchsichtigen Rändern bleibt das vollständige Cover erhalten. Gespeicherte Coverlinks ändern sich nicht.
+
+Ein ResizeObserver misst die ungekürzte Absatzhöhe. Bei Standardschrift zeigt die Vorschau acht Zeilen mit 17 Pixel Schriftgröße und 1,6-fachem Zeilenabstand. In Chromium bei 390 Pixeln Breite beträgt die Höhe des Fortschrittsbereichs im Beispiel 123 statt 169 Pixel, ohne Regler 21 statt 49 Pixel. Regler und Eingabe bleiben jeweils 44 Pixel hoch. Vergleich mit Beispieldaten bei 320, 390, 820 und 1440 Pixeln, ohne Gerätetest in Safari.
+
 ## Optionaler Lesefortschritt · rc16
 
 Die Einstellung bleibt lokal im Browser. Nur eine bestätigte Seitenänderung am Buch nutzt die bestehende Speicherung und Synchronisation. Die Anzeige lässt sich ohne Änderung der Buchdaten deaktivieren. Bei unbekannter Seitenzahl entfällt der Regler.

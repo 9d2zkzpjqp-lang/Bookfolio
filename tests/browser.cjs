@@ -327,6 +327,11 @@ async function run() {
       await tab.keyboard.press('Escape');
     };
     const reader = await page();
+    const squareCover = (margin) =>
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect x="${margin}" width="${300 - 2 * margin}" height="300" fill="navy"/></svg>`,
+      );
     await reader.setInputFiles('#completeBackupFile', {
       name: 'reading.json',
       mimeType: 'application/json',
@@ -338,6 +343,9 @@ async function run() {
             ...book,
             status: 'reading',
             pages: i ? null : 300,
+            cover_url: squareCover(i ? 0 : 60),
+            description: i ? 'Kurzer Text.' : 'Ein langer Absatz mit mehreren Wörtern. '.repeat(7),
+            description_source: 'Apple Books',
             current_page: i ? 0 : 42,
             finished_at: null,
           })),
@@ -349,6 +357,32 @@ async function run() {
       reader.evaluate(() => JSON.parse(localStorage['bookfolio-snapshot']).books[0].current_page);
     assert.equal(await reader.locator('#currentReadingSection h2').count(), 1);
     assert.equal(await reader.locator('.current-card .progress-track').count(), 0);
+    await reader.waitForSelector('.current-cover .transparent-sides');
+    assert.equal(await reader.locator('.current-cover .transparent-sides').count(), 1);
+    const frames = await reader
+      .locator('.current-cover')
+      .evaluateAll((nodes) => nodes.map((el) => [el.offsetWidth, el.offsetHeight]));
+    assert.deepEqual(frames, [
+      [90, 135],
+      [90, 135],
+    ]);
+    await reader.locator('.current-card:has(.transparent-sides) .current-title').click();
+    assert.equal(await reader.locator('.date-only').count(), 1);
+    assert.equal(await reader.locator('.page-controls').count(), 0);
+    const more = reader.locator('.summary-more');
+    await reader.setViewportSize({ width: 320, height: 690 });
+    await more.waitFor();
+    assert.equal(await reader.locator('#bookSummaryText').evaluate((el) => el.offsetHeight), 218);
+    assert.ok(!(await reader.isVisible('#bookSummarySource')));
+    await more.click();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    assert.ok(await reader.isVisible('#bookSummarySource'));
+    await more.click();
+    await reader.setViewportSize({ width: 1440, height: 900 });
+    await more.waitFor({ state: 'hidden' });
+    assert.ok(await reader.isVisible('#bookSummarySource'));
+    await reader.setViewportSize({ width: 390, height: 844 });
+    await reader.keyboard.press('Escape');
     await setProgress(reader, true);
     await reader.reload();
     await reader.waitForSelector('.current-card .progress-track');
@@ -356,12 +390,20 @@ async function run() {
     assert.equal(await reader.locator('.current-card input').count(), 0);
     await reader.locator('.current-card:not(:has(.progress-track)) .current-title').click();
     assert.equal(await reader.locator('#pageRange').count(), 0);
+    assert.ok(!(await more.isVisible()));
+    assert.ok(await reader.isVisible('#bookSummarySource'));
     await reader.keyboard.press('Escape');
     await reader.locator('.current-card:has(.progress-track) .current-title').click();
     const slider = reader.locator('#pageRange');
     const exact = reader.locator('[data-quick-page]');
-    assert.equal(await slider.inputValue(), '42');
     await slider.scrollIntoViewIfNeeded();
+    const panel = await reader.locator('.page-controls').boundingBox();
+    assert.ok(panel.height <= 128);
+    for (const field of [slider, exact]) {
+      const height = await field.evaluate(el => el.offsetHeight);
+      assert.ok(height >= 44, `Progress touch target: ${height}px`);
+    }
+    assert.equal(await slider.inputValue(), '42');
     const track = await slider.boundingBox();
     const midY = track.y + track.height / 2;
     await reader.mouse.move(track.x + track.width * 0.14 + 5, midY);

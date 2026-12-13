@@ -1955,10 +1955,16 @@ h2 {
   white-space: pre-line;
   margin: 10px 0;
 }
-.summary-text.is-collapsed {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+#bookSummaryText {
+  --summary-lines: 8;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+#bookSummaryText .summary-text {
+  font: inherit;
+}
+#bookSummaryText.is-collapsed {
+  max-height: calc(var(--summary-lines) * 1.6em);
   overflow: hidden;
 }
 .summary-more {
@@ -2876,6 +2882,7 @@ body {
 }
 .current-reading-cards {
   gap: 10px;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
 }
 .current-card {
@@ -2889,7 +2896,28 @@ body {
   background: white;
   box-shadow: 0 1px 3px #44281a0b;
 }
-.current-card img,
+.current-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 2px 5px 5px 2px;
+  background: var(--surface-soft);
+  box-shadow: 0 5px 10px #28180f20;
+}
+.current-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+}
+.current-cover img.transparent-sides,
+.cover-wrap img.transparent-sides {
+  height: 100%;
+  object-fit: cover;
+}
 .journal-cover {
   width: 100%;
   height: auto;
@@ -2921,12 +2949,17 @@ body {
 .journal-progress {
   font-size: 0.93rem;
   font-weight: 600;
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 .journal-progress strong {
   color: var(--accent);
+  margin-left: auto;
 }
-.status-date + .page-controls {
-  margin-top: 12px;
+.page-controls .page-entry {
+  display: flex;
+  gap: 7px;
+  align-items: center;
 }
 #pageRange {
   display: block;
@@ -3192,7 +3225,16 @@ body {
   box-shadow: none;
 }
 .journal-status {
-  margin-bottom: 19px;
+  margin-bottom: 17px;
+  padding: 9px 16px 6px;
+}
+.journal-status.date-only {
+  padding: 0;
+  background: transparent;
+  margin-top: -6px;
+}
+.journal-status .status-date {
+  font-weight: 400;
 }
 .status-picker {
   position: relative;

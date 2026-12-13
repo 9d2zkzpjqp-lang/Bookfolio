@@ -812,16 +812,64 @@ function pageNumber(value, pages) {
   return Math.max(0, Math.min(pages, Math.round(Number(value) || 0)));
 }
 
+// A square image may contain a portrait cover with transparent side margins.
+// Only enlarge it if both outside strips are fully transparent.
+const coverFits = new Map();
+async function fitCurrentCover(image) {
+  if (image.naturalWidth !== image.naturalHeight || !image.naturalWidth || image.naturalWidth > 2048) return;
+  const url = image.currentSrc;
+  if (!coverFits.has(url)) {
+    if (coverFits.size >= 50) coverFits.clear();
+    coverFits.set(
+      url,
+      hasTransparentSides(image).catch(() => false),
+    );
+  }
+  if (!(await coverFits.get(url)) || !image.isConnected || image.currentSrc !== url) return;
+  image.classList.add('transparent-sides');
+  // Apply the same fit to this book's grid thumbnail without another request.
+  const id = image.closest('[data-book-id]').dataset.bookId;
+  const thumbnail = document.querySelector(`#bookGrid [data-book-id="${CSS.escape(id)}"] img`);
+  if (thumbnail?.src === url) thumbnail.classList.add('transparent-sides');
+}
+
+async function hasTransparentSides(image) {
+  const url = new URL(image.currentSrc);
+  if (url.protocol === 'https:' && url.origin !== location.origin) {
+    // Reuse the same artwork only if the server allows pixel inspection.
+    image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.referrerPolicy = 'no-referrer';
+    image.src = url.href;
+    await image.decode();
+  }
+  const size = image.naturalWidth;
+  if (size !== image.naturalHeight || size > 2048) return false;
+  const strip = Math.ceil(size / 6);
+  const canvas = document.createElement('canvas');
+  canvas.width = strip;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  for (const x of [0, size - strip]) {
+    ctx.drawImage(image, -x, 0);
+    const pixels = ctx.getImageData(0, 0, strip, size).data;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return false;
+  }
+  return true;
+}
+
 function progress(book, compact = false) {
   const pages = Number(book.pages);
-  if (!showProgress || !Number.isSafeInteger(pages) || pages <= 0) return '';
+  const date = book.started_at ? `<span class="status-date">Seit ${fmtDate(book.started_at)}</span>` : '';
+  if (!showProgress || !Number.isSafeInteger(pages) || pages <= 0)
+    return compact || !date ? '' : `<div class="journal-status date-only">${date}</div>`;
   const page = pageNumber(book.current_page, pages);
   const pct = Math.round((page * 100) / pages);
   if (compact)
     return `<div class="progress-track" role="progressbar" aria-label="Lesefortschritt" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
-  return `<div class="page-controls" data-quick-control="${esc(book.id)}">
-    <div class="journal-progress"><label for="pageRange">Lesefortschritt</label><strong>${pct} %</strong></div>
-    <input id="pageRange" type="range" min="0" max="${pages}" step="1" value="${page}" aria-valuetext="Seite ${page} von ${pages}">
+  return `<div class="journal-status page-controls" data-quick-control="${esc(book.id)}">
+    <div class="journal-progress">${date}<strong>${pct} %</strong></div>
+    <input id="pageRange" aria-label="Lesefortschritt" type="range" min="0" max="${pages}" step="1" value="${page}" aria-valuetext="Seite ${page} von ${pages}">
     <label class="page-entry">Seite <input data-quick-page type="number" inputmode="numeric" min="0" max="${pages}" value="${page}" aria-label="Aktuelle Seite"> von ${pages}</label>
   </div>`;
 }
@@ -881,7 +929,7 @@ function renderLibrary() {
     .map(
       (b) => `
  <article class="current-card" data-book-id="${esc(b.id)}">
- ${coverImg(b)}
+ <div class="current-cover">${coverImg(b)}</div>
  <div class="current-card-main">
  <h3><button class="current-title" data-book-id="${esc(b.id)}">${esc(b.title)}</button></h3>
  <p class="author">${esc(b.author || '')}</p>${progress(b, true)}</div></article>`,
@@ -914,7 +962,6 @@ function renderSummarySection(b) {
   if (!value) return '';
   const source = String(b.description_source || '').trim();
   const isCatalogSource = ['Google Books', 'Open Library', 'Apple Books'].includes(source);
-  const isLong = value.length > 230;
   // Link to the catalog record is useful even when the short description was
   // written by Bookfolio. In that case it must NOT be labelled as its source.
   let safeUrl = '';
@@ -929,14 +976,29 @@ function renderSummarySection(b) {
     : safeUrl && source !== 'Eigener Text'
       ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Buchdetails ansehen ↗</a>`
       : '';
-  const provenance = sourceLink
-    ? `<p class="summary-source ${isLong ? 'hidden' : ''}" id="bookSummarySource">${sourceLink}</p>`
-    : '';
+  const provenance = sourceLink ? `<p class="summary-source" id="bookSummarySource">${sourceLink}</p>` : '';
   const promoDetails = omittedIntro
     ? `<details class="summary-promotional"><summary>Auszeichnungen &amp; Pressestimmen anzeigen</summary><p>${esc(omittedIntro)}</p></details>`
     : '';
-  return `<section class="detail-block book-summary"><h3>Kurzinhalt</h3><p class="summary-text ${isLong ? 'is-collapsed' : ''}" id="bookSummaryText">${esc(value)}</p>${isLong ? '<button class="text-button summary-more" data-action="expand-summary" aria-expanded="false">Mehr anzeigen</button>' : ''}${promoDetails}${provenance}</section>`;
+  return `<section class="detail-block book-summary"><h3>Kurzinhalt</h3>
+ <div id="bookSummaryText"><p class="summary-text">${esc(value)}</p></div>
+ <button class="text-button summary-more hidden" data-action="expand-summary" aria-controls="bookSummaryText" aria-expanded="false">Mehr anzeigen</button>
+ ${promoDetails}${provenance}</section>`;
 }
+
+// Observe the unabridged paragraph, even while its parent clips the preview.
+const summarySize = new ResizeObserver(([entry]) => {
+  const paragraph = entry.target;
+  if (!paragraph.isConnected || !entry.contentRect.width) return;
+  const style = getComputedStyle(paragraph);
+  const limit = Number(style.getPropertyValue('--summary-lines')) * parseFloat(style.lineHeight);
+  const overflows = entry.contentRect.height > limit + 1;
+  const button = $('.book-summary .summary-more');
+  const collapsed = overflows && button.getAttribute('aria-expanded') !== 'true';
+  paragraph.parentElement.classList.toggle('is-collapsed', collapsed);
+  button.classList.toggle('hidden', !overflows);
+  $('#bookSummarySource')?.classList.toggle('hidden', collapsed);
+});
 function renderReviewsSection(book) {
   const link = perlentaucherLinkForBook(book);
   return `<section class="detail-block book-reviews"><h3>Rezensionen</h3><a class="book-review-link" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" aria-label="${link.direct ? 'Rezensionsnotizen auf Perlentaucher lesen' : 'Auf Perlentaucher nach Rezensionen suchen'} (neuer Tab)"><span><strong>${link.direct ? 'Perlentaucher' : 'Auf Perlentaucher suchen'}</strong><small>${link.direct ? 'Pressestimmen und Rezensionsnotizen' : 'Suche nach Titel und Autor · kein Treffer bestätigt'}</small></span><span class="book-review-arrow" aria-hidden="true">↗</span></a></section>`;
@@ -961,13 +1023,7 @@ function renderDetail() {
  <div class="status-picker"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg><select id="readingStatus" aria-label="Lesestatus">${options}</select>
  <svg class="journal-icon status-arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
  </div></div>
- ${
-   b.status === 'reading' && (b.started_at || (showProgress && b.pages > 0))
-     ? `<div class="journal-status">
- ${b.started_at ? `<div class="status-date">Seit ${fmtDate(b.started_at)}</div>` : ''}
- ${progress(b)}</div>`
-     : ''
- }
+ ${b.status === 'reading' ? progress(b) : ''}
  </div>
  <div class="journal-body">
  ${renderSummarySection(b)}
@@ -979,6 +1035,9 @@ function renderDetail() {
  ${renderReviewsSection(b)}
  <div class="detail-actions"><button class="small-button" data-meta-action="open">Buchdaten ergänzen</button><button class="small-button" data-action="edit-book">Bearbeiten</button><button class="small-button" data-action="mark-finished">Als gelesen markieren</button><button class="small-button danger-button" data-action="delete-book">Löschen</button></div>
  </div>`;
+  summarySize.disconnect();
+  const paragraph = $('.book-summary .summary-text');
+  if (paragraph) summarySize.observe(paragraph);
 }
 function editBookInline() {
   $('#detailSheet').scrollTop = 0;
@@ -1572,6 +1631,13 @@ async function importJson(file) {
   }
 }
 function bindEvents() {
+  $('#currentReadingCards').addEventListener(
+    'load',
+    ({ target }) => {
+      if (target.matches('.current-cover img')) void fitCurrentCover(target);
+    },
+    true,
+  );
   const toggle = $('#showProgress');
   toggle.checked = showProgress;
   toggle.addEventListener('change', () => {
@@ -1604,6 +1670,7 @@ function bindEvents() {
       if (image instanceof HTMLImageElement && image.dataset.fallback) {
         const url = image.dataset.fallback;
         delete image.dataset.fallback;
+        image.classList.remove('transparent-sides');
         image.src = url;
       }
     },
