@@ -1933,6 +1933,22 @@ h2 {
   font-size: 0.89rem;
   cursor: pointer;
 }
+.cover-fit-choice {
+  display: grid;
+  padding: 8px 10px 0;
+  font-size: 0.89rem;
+  color: var(--ink);
+  gap: 2px;
+}
+.cover-fit-choice select {
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  padding: 0;
+}
 .book-menu button:hover {
   background: #f3ece4;
 }
@@ -2913,8 +2929,12 @@ body {
   background: transparent;
   border-radius: 0;
 }
-.current-cover img.transparent-sides,
-.cover-wrap img.transparent-sides {
+.journal-cover.cover-filled {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+.current-cover img.cover-filled,
+.cover-wrap img.cover-filled {
   height: 100%;
   object-fit: cover;
 }
@@ -2957,9 +2977,10 @@ body {
   margin-left: auto;
 }
 .page-controls .page-entry {
-  display: flex;
-  gap: 7px;
+  display: inline-flex;
+  gap: 0.25em;
   align-items: center;
+  cursor: text;
 }
 #pageRange {
   display: block;
@@ -2974,16 +2995,25 @@ body {
   font-size: 0.9rem;
 }
 .page-entry input {
-  width: 3.6em;
+  width: calc(var(--digits) * 1ch + 1px);
   min-height: 44px;
   color: var(--ink);
-  padding: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding: 0;
   border: 0;
   text-align: center;
-  background: var(--bg);
+  background: transparent;
   font-size: 16px;
+  -webkit-appearance: none;
   appearance: textfield;
-  border-radius: 9px;
+  border-radius: 0;
+}
+.page-entry input:focus {
+  min-width: 44px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px;
 }
 .page-entry input::-webkit-inner-spin-button {
   appearance: none;

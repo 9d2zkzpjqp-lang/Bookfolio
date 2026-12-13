@@ -357,8 +357,8 @@ async function run() {
       reader.evaluate(() => JSON.parse(localStorage['bookfolio-snapshot']).books[0].current_page);
     assert.equal(await reader.locator('#currentReadingSection h2').count(), 1);
     assert.equal(await reader.locator('.current-card .progress-track').count(), 0);
-    await reader.waitForSelector('.current-cover .transparent-sides');
-    assert.equal(await reader.locator('.current-cover .transparent-sides').count(), 1);
+    await reader.waitForSelector('.current-cover .cover-filled');
+    assert.equal(await reader.locator('.current-cover .cover-filled').count(), 1);
     const frames = await reader
       .locator('.current-cover')
       .evaluateAll((nodes) => nodes.map((el) => [el.offsetWidth, el.offsetHeight]));
@@ -366,7 +366,7 @@ async function run() {
       [90, 135],
       [90, 135],
     ]);
-    await reader.locator('.current-card:has(.transparent-sides) .current-title').click();
+    await reader.locator('.current-card:has(.cover-filled) .current-title').click();
     assert.equal(await reader.locator('.date-only').count(), 1);
     assert.equal(await reader.locator('.page-controls').count(), 0);
     const more = reader.locator('.summary-more');
@@ -400,7 +400,7 @@ async function run() {
     const panel = await reader.locator('.page-controls').boundingBox();
     assert.ok(panel.height <= 128);
     for (const field of [slider, exact]) {
-      const height = await field.evaluate(el => el.offsetHeight);
+      const height = await field.evaluate((el) => el.offsetHeight);
       assert.ok(height >= 44, `Progress touch target: ${height}px`);
     }
     assert.equal(await slider.inputValue(), '42');
@@ -416,6 +416,13 @@ async function run() {
     assert.equal(await storedPage(), 42);
     await reader.mouse.up();
     assert.equal(await storedPage(), live);
+    assert.equal(await exact.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await reader.locator('.page-entry').click({ position: { x: 8, y: 22 } });
+    assert.ok(
+      await exact.evaluate(
+        (el) => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none',
+      ),
+    );
     await exact.fill('87');
     await exact.press('Enter');
     assert.equal(await slider.inputValue(), '87');
@@ -428,6 +435,88 @@ async function run() {
     assert.equal(await storedPage(), 87);
     await reader.close();
     console.log('Optional progress, unknown length, slider preview and exact page OK');
+    const covers = await page();
+    const square =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="beige"/><rect x="60" width="180" height="300" fill="navy"/></svg>';
+    const apple = 'https://is1-ssl.mzstatic.com/image/thumb/Publication/test.jpg/100x100cc.jpg';
+    const blocked = 'https://images.example.invalid/book.jpg';
+    let rejected = 0;
+    await covers.route(blocked, (route) => {
+      if (route.request().headers().origin) {
+        rejected++;
+        return route.abort('blockedbyclient');
+      }
+      return route.fulfill({ contentType: 'image/svg+xml', body: square });
+    });
+    await covers.route('https://is1-ssl.mzstatic.com/**', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: route.request().url().endsWith('600x600bb.jpg')
+          ? square.replace('width="300"', 'width="200"')
+          : square,
+      }),
+    );
+    const sources = ['data:image/svg+xml,' + encodeURIComponent(square), blocked, apple];
+    const samples = sources.map((cover_url, i) => ({
+      ...fixture.books[0],
+      id: randomUUID(),
+      title: 'Cover ' + i,
+      cover_url,
+      status: 'reading',
+      finished_at: null,
+    }));
+    await covers.setInputFiles('#completeBackupFile', {
+      name: 'covers.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ ...fixture, books: samples, quotes: [] })),
+    });
+    const card = (i) => covers.locator(`.current-card[data-book-id="${samples[i].id}"]`);
+    await card(0).locator('.cover-filled').waitFor();
+    await card(2).locator('img[src$="600x600bb.jpg"]').waitFor();
+    // Count painted rows in the rendered screenshot, including cross-origin artwork.
+    const painted = async (i) => {
+      const screenshot = await card(i).locator('.current-cover').screenshot();
+      return covers.evaluate(async (data) => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + data;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const rgba = ctx.getImageData(Math.floor(img.width / 2), 0, 1, img.height).data;
+        let rows = 0;
+        for (let j = 0; j < rgba.length; j += 4) if (rgba[j] < 20 && rgba[j + 2] > 100) rows++;
+        return rows;
+      }, screenshot.toString('base64'));
+    };
+    assert.ok((await painted(0)) >= 133);
+    assert.equal(await painted(1), 90);
+    assert.ok(rejected > 0);
+    const chooseFit = async (mode) => {
+      await covers.click('[data-action=book-menu-toggle]');
+      await covers.selectOption('#coverFit', mode);
+    };
+    await card(1).locator('.current-title').click();
+    await chooseFit('fill');
+    await covers.waitForSelector('.journal-cover.cover-filled');
+    await covers.keyboard.press('Escape');
+    await covers.reload();
+    await card(1).locator('.cover-filled').waitFor();
+    assert.ok((await painted(1)) >= 133);
+    await covers.locator(`.book-card[data-book-id="${samples[1].id}"] .cover-filled`).waitFor();
+    await card(1).locator('.current-title').click();
+    await chooseFit('original');
+    await covers.keyboard.press('Escape');
+    assert.ok((await painted(1)) <= 91);
+    assert.deepEqual(
+      await covers.evaluate(() =>
+        JSON.parse(localStorage['bookfolio-snapshot']).books.map((book) => book.cover_url),
+      ),
+      sources,
+    );
+    await covers.close();
+    console.log('Opaque margins, Apple portrait, blocked pixel access and manual fit OK');
     cloud = true;
     const c = await page(() => {
       localStorage.setItem(

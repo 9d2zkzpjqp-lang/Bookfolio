@@ -1,5 +1,11 @@
 # Bookfolio – Technischer Review
 
+## Cover und Seiteneingabe · unveröffentlicht
+
+Die Lesekarten, das Raster, die Liste und der Buchkopf verwenden dieselbe Darstellung. Bei quadratischen Apple-Miniaturen prüft die App bei Bedarf eine andere Größenvariante derselben Bildadresse. Die automatische Randprüfung für Bilder bis 2048 Pixel Kantenlänge setzt transparente Außenstreifen oder gleichfarbige Außenstreifen mit symmetrischen, durchgehenden Kanten voraus. Sie ist eine Heuristik. Für externe Bilder kann eine weitere anonyme Anfrage nötig sein. Bei gesperrter Analyse bleibt das Original sichtbar. Manuelles Füllen beschneidet das Bild mittig. Das Gerät speichert die Wahl unter einem Hash aus Konto, Buch-ID und Bildadresse. Es gibt keine Änderung am Buchdatensatz.
+
+Chromium-Prüfung mit simulierten Quellen und Beispieldaten. Der Test zählt die sichtbaren farbigen Bildzeilen im gerenderten Cover. Das konkrete Bild aus der privaten Bibliothek und die iOS-Tastatur wurden nicht geprüft.
+
 ## Lesekarten, Kurzinhalt und Fortschritt · rc17
 
 Die Coverrahmen sind bei 390 CSS-Pixeln 90 × 135 Pixel groß. Quadratische Bilder bis 2048 Pixel Kantenlänge werden nur vergrößert, wenn die äußeren Sechstel vollständig transparent sind. Für externe HTTPS-Bilder kann hierzu eine weitere anonyme Anfrage an dieselbe Bildadresse nötig sein. Die Erkennung wird für bis zu 50 Adressen im Arbeitsspeicher zwischengespeichert. Ohne Lesefreigabe durch den Bildserver oder bei undurchsichtigen Rändern bleibt das vollständige Cover erhalten. Gespeicherte Coverlinks ändern sich nicht.

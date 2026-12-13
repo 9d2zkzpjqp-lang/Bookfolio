@@ -1,5 +1,10 @@
 # Bookfolio – Änderungsverlauf
 
+## Unveröffentlicht
+
+- Die aktuelle Seite erscheint als Zahl im Text. Antippen der Zeile öffnet die genaue Eingabe.
+- „Cover einpassen“ im Buchmenü steuert die Darstellung auf diesem Gerät. Die Automatik prüft bei quadratischen Bildern auch gleichfarbige Ränder und passende Hochformate desselben Apple-Bildes.
+
 ## V0.8.0-rc17 · 13. Dezember 2026
 
 - Einheitliche Coverrahmen im Format 2:3 und gleich hohe Karten unter „Gerade lese ich“. Bei quadratischen Bildern können transparente Seitenränder entfallen.

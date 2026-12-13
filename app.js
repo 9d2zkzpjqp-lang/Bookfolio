@@ -1,3 +1,4 @@
+import { coverKey, coverMode, saveCoverMode, fitCover } from './cover-fit.js?v=0.8.0-rc17';
 import { accountForms } from './auth.js?v=0.8.0-rc17';
 import { renderStatistics } from './statistics.js?v=0.8.0-rc17';
 import { normalizeBook } from './books.js?v=0.8.0-rc17';
@@ -783,9 +784,9 @@ function renderAll() {
 function fallbackCover(book) {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="100%" height="100%" fill="#d8c8b8"/><text x="50%" y="45%" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#604a3b">${(book.title || 'Buch').replace(/[&<>]/g, '')}</text></svg>`)}`;
 }
-function coverImg(b, c = '') {
+function coverImg(b, c = '', fit = false) {
   const f = fallbackCover(b);
-  return `<img loading="lazy" decoding="async" class="${c}" src="${esc(b.cover_url || f)}" alt="Cover von ${esc(b.title)}" referrerpolicy="no-referrer" data-fallback="${esc(f)}">`;
+  return `<img ${fit && b.cover_url ? `data-fit-book="${esc(b.id)}"` : ''} loading="lazy" decoding="async" class="${c}" src="${esc(b.cover_url || f)}" alt="Cover von ${esc(b.title)}" referrerpolicy="no-referrer" data-fallback="${esc(f)}">`;
 }
 const layoutKey = 'bookfolio-library-layout';
 const progressKey = 'bookfolio-show-progress';
@@ -812,52 +813,6 @@ function pageNumber(value, pages) {
   return Math.max(0, Math.min(pages, Math.round(Number(value) || 0)));
 }
 
-// A square image may contain a portrait cover with transparent side margins.
-// Only enlarge it if both outside strips are fully transparent.
-const coverFits = new Map();
-async function fitCurrentCover(image) {
-  if (image.naturalWidth !== image.naturalHeight || !image.naturalWidth || image.naturalWidth > 2048) return;
-  const url = image.currentSrc;
-  if (!coverFits.has(url)) {
-    if (coverFits.size >= 50) coverFits.clear();
-    coverFits.set(
-      url,
-      hasTransparentSides(image).catch(() => false),
-    );
-  }
-  if (!(await coverFits.get(url)) || !image.isConnected || image.currentSrc !== url) return;
-  image.classList.add('transparent-sides');
-  // Apply the same fit to this book's grid thumbnail without another request.
-  const id = image.closest('[data-book-id]').dataset.bookId;
-  const thumbnail = document.querySelector(`#bookGrid [data-book-id="${CSS.escape(id)}"] img`);
-  if (thumbnail?.src === url) thumbnail.classList.add('transparent-sides');
-}
-
-async function hasTransparentSides(image) {
-  const url = new URL(image.currentSrc);
-  if (url.protocol === 'https:' && url.origin !== location.origin) {
-    // Reuse the same artwork only if the server allows pixel inspection.
-    image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.referrerPolicy = 'no-referrer';
-    image.src = url.href;
-    await image.decode();
-  }
-  const size = image.naturalWidth;
-  if (size !== image.naturalHeight || size > 2048) return false;
-  const strip = Math.ceil(size / 6);
-  const canvas = document.createElement('canvas');
-  canvas.width = strip;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  for (const x of [0, size - strip]) {
-    ctx.drawImage(image, -x, 0);
-    const pixels = ctx.getImageData(0, 0, strip, size).data;
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return false;
-  }
-  return true;
-}
-
 function progress(book, compact = false) {
   const pages = Number(book.pages);
   const date = book.started_at ? `<span class="status-date">Seit ${fmtDate(book.started_at)}</span>` : '';
@@ -870,7 +825,7 @@ function progress(book, compact = false) {
   return `<div class="journal-status page-controls" data-quick-control="${esc(book.id)}">
     <div class="journal-progress">${date}<strong>${pct} %</strong></div>
     <input id="pageRange" aria-label="Lesefortschritt" type="range" min="0" max="${pages}" step="1" value="${page}" aria-valuetext="Seite ${page} von ${pages}">
-    <label class="page-entry">Seite <input data-quick-page type="number" inputmode="numeric" min="0" max="${pages}" value="${page}" aria-label="Aktuelle Seite"> von ${pages}</label>
+    <label class="page-entry">Seite <input style="--digits:${String(page).length}" data-quick-page type="number" inputmode="numeric" min="0" max="${pages}" value="${page}" aria-label="Aktuelle Seite"> von ${pages}</label>
   </div>`;
 }
 
@@ -881,7 +836,9 @@ function previewPage(input) {
   const page = pageNumber(input.value, pages);
   if (input !== range) range.value = page;
   range.setAttribute('aria-valuetext', `Seite ${page} von ${pages}`);
-  if (input === range) box.querySelector('[data-quick-page]').value = page;
+  const exact = box.querySelector('[data-quick-page]');
+  if (input === range) exact.value = page;
+  exact.style.setProperty('--digits', String(page).length);
   box.querySelector('strong').textContent = Math.round((page * 100) / pages) + ' %';
   return page;
 }
@@ -929,7 +886,7 @@ function renderLibrary() {
     .map(
       (b) => `
  <article class="current-card" data-book-id="${esc(b.id)}">
- <div class="current-cover">${coverImg(b)}</div>
+ <div class="current-cover">${coverImg(b, '', true)}</div>
  <div class="current-card-main">
  <h3><button class="current-title" data-book-id="${esc(b.id)}">${esc(b.title)}</button></h3>
  <p class="author">${esc(b.author || '')}</p>${progress(b, true)}</div></article>`,
@@ -944,7 +901,7 @@ function renderLibrary() {
     .map(
       (b) => `
  <button type="button" class="book-card" data-book-id="${esc(b.id)}">
- <span class="cover-wrap">${coverImg(b)}</span>
+ <span class="cover-wrap">${coverImg(b, '', true)}</span>
  <span class="card-copy"><strong>${esc(b.title)}</strong><span>${esc(b.author || '')}</span>
  ${list ? `<small>${listInfo(b, counts.get(b.id))}</small>` : ''}</span>
  ${list && b.rating ? `<span class="list-rating" aria-label="${Number(b.rating).toLocaleString('de-DE')} von 5 Sternen">${starText(b.rating)}</span>` : ''}</button>`,
@@ -1013,9 +970,20 @@ function renderDetail() {
     .map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`)
     .join('');
   $('#detailContent').innerHTML = `
- <div class="journal-bar"><button data-action="close-detail"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${state.currentView === 'stats' ? 'Statistik' : 'Bibliothek'}</button><div class="book-menu-area"><button class="icon-button" data-action="book-menu-toggle" aria-label="Buchmenü öffnen">•••</button><div class="book-menu hidden" id="bookMenu"><button data-meta-action="open" type="button">Cover &amp; Buchdaten ergänzen</button><button data-action="edit-book" type="button">Bearbeiten</button></div></div></div>
+ <div class="journal-bar"><button data-action="close-detail"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${state.currentView === 'stats' ? 'Statistik' : 'Bibliothek'}</button><div class="book-menu-area"><button class="icon-button" data-action="book-menu-toggle" aria-label="Buchmenü öffnen">•••</button><div class="book-menu hidden" id="bookMenu"><button data-meta-action="open" type="button">Cover &amp; Buchdaten ergänzen</button>
+ ${
+   b.cover_url
+     ? `<label class="cover-fit-choice">Cover einpassen
+   <select id="coverFit" disabled>
+     <option value="auto">Automatisch</option>
+     <option value="fill">Rahmen füllen</option>
+     <option value="original">Original</option>
+   </select></label>`
+     : ''
+ }
+ <button data-action="edit-book" type="button">Bearbeiten</button></div></div></div>
  <div class="journal-head">
- <div class="journal-intro">${coverImg(b, 'journal-cover')}
+ <div class="journal-intro">${coverImg(b, 'journal-cover', true)}
  <div><p class="eyebrow">${esc([b.genres?.[0] || FORMAT_LABELS[b.format], b.published_year].filter(Boolean).join(' · '))}</p>
  <h2 class="${/\S{14,}/.test(b.title) ? 'long-word' : ''}">${esc(b.title)}</h2>
  ${b.author ? `<button class="author-link" data-author-open="${encodeURIComponent(b.author)}">${esc(b.author)}</button>` : ''}
@@ -1035,6 +1003,21 @@ function renderDetail() {
  ${renderReviewsSection(b)}
  <div class="detail-actions"><button class="small-button" data-meta-action="open">Buchdaten ergänzen</button><button class="small-button" data-action="edit-book">Bearbeiten</button><button class="small-button" data-action="mark-finished">Als gelesen markieren</button><button class="small-button danger-button" data-action="delete-book">Löschen</button></div>
  </div>`;
+  const fit = $('#coverFit');
+  if (fit) {
+    const src = $('.journal-cover').src;
+    coverKey(state.user?.id, b.id, src).then((key) => {
+      if (!fit.isConnected) return;
+      fit.value = coverMode(key);
+      fit.disabled = false;
+      fit.onchange = () => {
+        if (!saveCoverMode(key, fit.value)) toast('Coveransicht nur für diese Sitzung geändert');
+        renderLibrary();
+        renderDetail();
+        $('[data-action="book-menu-toggle"]').focus({ preventScroll: true });
+      };
+    });
+  }
   summarySize.disconnect();
   const paragraph = $('.book-summary .summary-text');
   if (paragraph) summarySize.observe(paragraph);
@@ -1631,10 +1614,10 @@ async function importJson(file) {
   }
 }
 function bindEvents() {
-  $('#currentReadingCards').addEventListener(
+  document.addEventListener(
     'load',
     ({ target }) => {
-      if (target.matches('.current-cover img')) void fitCurrentCover(target);
+      if (target instanceof HTMLImageElement && target.dataset.fitBook) void fitCover(target, state.user?.id);
     },
     true,
   );
@@ -1668,9 +1651,13 @@ function bindEvents() {
     (e) => {
       const image = e.target;
       if (image instanceof HTMLImageElement && image.dataset.fallback) {
+        if (image.dataset.originalSrc && image.src !== image.dataset.originalSrc) {
+          image.src = image.dataset.originalSrc;
+          return;
+        }
         const url = image.dataset.fallback;
         delete image.dataset.fallback;
-        image.classList.remove('transparent-sides');
+        image.classList.remove('cover-filled');
         image.src = url;
       }
     },

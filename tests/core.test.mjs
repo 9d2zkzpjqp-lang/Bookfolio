@@ -165,3 +165,16 @@ test('review links and high resolution Apple covers', () => {
   assert.ok(!perlentaucherLinkForBook({ author: 'Unbekannt', title: 'James' }).direct);
   assert.match(appleCandidate({ artworkUrl100: 'https://example.org/100x100bb.jpg' }).cover_url, /600x600bb/);
 });
+
+test('cover preferences are specific to account, book and artwork', async () => {
+  const { coverKey, portraitURL } = await import('../cover-fit.js');
+  const src = 'https://is1-ssl.mzstatic.com/image/thumb/Publication/test.jpg/100x100cc.jpg';
+  const base = await coverKey('a', '1', src);
+  assert.notEqual(base, await coverKey('b', '1', src));
+  assert.notEqual(base, await coverKey('a', '2', src));
+  assert.notEqual(base, await coverKey('a', '1', src + '?new'));
+  assert.ok(!base.includes(src));
+  assert.equal(portraitURL(src), src.replace('100x100cc', '600x600bb'));
+  assert.equal(portraitURL(src.replace('mzstatic.com', 'mzstatic.com.example.org')), null);
+  assert.equal(portraitURL(src.replace('100x100cc', '600x600bb')), null);
+});

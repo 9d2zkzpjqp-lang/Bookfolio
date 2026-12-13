@@ -13,6 +13,7 @@ const CORE = [
   './dialogs.js?v=0.8.0-rc17',
   './reviews.js?v=0.8.0-rc17',
   './styles.css?v=0.8.0-rc17',
+  './cover-fit.js?v=0.8.0-rc17',
   './app.js?v=0.8.0-rc17',
   './metadata.js?v=0.8.0-rc17',
   './apple-books.js?v=0.8.0-rc17',
