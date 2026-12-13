@@ -2868,17 +2868,24 @@ body {
   font-size: 0.89rem;
   margin: 4px 0 18px;
 }
+.current-reading-section {
+  margin-bottom: 18px;
+}
+.current-reading-section .eyebrow {
+  margin: 0 0 9px 2px;
+}
 .current-reading-cards {
+  gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
 }
 .current-card {
-  grid-template-columns: 83px minmax(0, 1fr);
+  grid-template-columns: 90px minmax(0, 1fr);
   align-items: center;
-  gap: 17px;
+  gap: 14px;
   border: none;
   border-radius: 15px;
   min-height: 0;
-  padding: 14px;
+  padding: 10px 13px;
   background: white;
   box-shadow: 0 1px 3px #44281a0b;
 }
@@ -2891,48 +2898,102 @@ body {
   box-shadow: 0 5px 10px #28180f20;
   border-radius: 2px 5px 5px 2px;
 }
-.current-card .eyebrow,
 .journal-intro .eyebrow {
   font-size: 0.67rem;
   letter-spacing: 0.13em;
   margin: 0 0 5px;
 }
 .current-card h3 {
-  font-size: 1.35rem;
-  line-height: 1.1;
-  margin: 0 0 3px;
+  font-size: 1.14rem;
+  line-height: 1.2;
+  margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 .current-card .author {
+  font-size: 0.9rem;
   margin: 0;
   overflow-wrap: anywhere;
 }
 .progress-track {
-  margin: 11px 0 2px;
+  height: 4px;
+  margin: 12px 0 0;
 }
 .journal-progress {
-  color: var(--muted);
-  font-size: 0.8rem;
-  flex-wrap: wrap;
-  gap: 2px;
+  font-size: 0.93rem;
+  font-weight: 600;
 }
 .journal-progress strong {
   color: var(--accent);
 }
-.journal-progress input {
-  width: 3.1em;
-  background: transparent;
+.status-date + .page-controls {
+  margin-top: 12px;
+}
+#pageRange {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.page-entry {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.page-entry input {
+  width: 3.6em;
+  min-height: 44px;
   color: var(--ink);
-  padding: 4px 0;
-  border: none;
+  padding: 4px;
+  border: 0;
   text-align: center;
-  border-bottom: 1px dotted var(--accent);
+  background: var(--bg);
   font-size: 16px;
   appearance: textfield;
-  border-radius: 0;
+  border-radius: 9px;
 }
-.journal-progress input::-webkit-inner-spin-button {
+.page-entry input::-webkit-inner-spin-button {
   appearance: none;
+}
+.progress-toggle {
+  cursor: pointer;
+  min-height: 48px;
+  margin-top: 12px;
+}
+#showProgress {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  padding: 3px;
+  border: none;
+  border-radius: 16px;
+  background: #857f76;
+  cursor: pointer;
+}
+#showProgress::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+}
+#showProgress:checked {
+  background: var(--accent);
+}
+#showProgress:checked::before {
+  transform: translateX(20px);
+}
+@media (forced-colors: active) {
+  #showProgress {
+    appearance: auto;
+  }
+  #showProgress::before {
+    display: none;
+  }
 }
 .filter-row-wrap {
   margin: 16px 0 18px;
@@ -3174,7 +3235,6 @@ body {
   font-size: 0.85rem;
   color: var(--muted);
 }
-.journal-status .progress-track:first-child,
 #detailContent .journal-body > :first-child {
   margin-top: 0;
 }
@@ -3330,7 +3390,7 @@ body {
 }
 @media (max-width: 359px) {
   .current-card {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 70px minmax(0, 1fr);
     gap: 10px;
   }
   .list-rating {

@@ -4,7 +4,8 @@ Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen,
 
 ## Bedienung
 
-- Neben **Bibliothek** zwischen Covern und Liste wechseln. Bookfolio merkt sich die Ansicht auf diesem Gerät. Die aktuelle Seite lässt sich bei der laufenden Lektüre und direkt im Buch ändern.
+- Neben **Bibliothek** zwischen Covern und Liste wechseln. Bookfolio merkt sich die Ansicht auf diesem Gerät.
+- Unter **Mehr → Darstellung → Lesefortschritt anzeigen** lässt sich der Fortschritt pro Gerät einschalten. Bei „Lese ich“ und bekannter Seitenzahl erscheint dann ein Balken in der Bibliothek. Im Buch den Regler verschieben oder die Seitenzahl direkt eingeben. Ausschalten lässt die gespeicherte Seite unverändert.
 - Über **Neu** in Apple Books und Open Library suchen, die ISBN verwenden oder selbst einen Eintrag anlegen. Google Books ergänzt die Suche. Externe Dienste erhalten bibliografische Suchanfragen.
 - Im Buch den Lesestatus auswählen. Für die Jahresstatistik zählen abgeschlossene Bücher mit passendem Enddatum. Beim Statuswechsel bleibt ein früheres Enddatum erhalten.
 - Unter **Buchmenü → Cover & Buchdaten ergänzen** den Vorschlag prüfen. Die Sammelsuche bearbeitet bis zu zwölf Bücher. Eine fehlende ISBN wird dabei nicht geraten.

@@ -86,12 +86,19 @@ async function run() {
             headers: { 'Access-Control-Allow-Origin': '*' },
             body: `
  const user={id:localStorage.second?'second':'a',email:'test@example.invalid'};
+ const book={id:'b',title:localStorage.second?'Zweites Konto':'Privat',author:'Autor',user_id:user.id,updated_at:'v1',status:'reading',pages:200,current_page:20};
  export function createClient(){return {auth:{
  getSession:async()=>({data:{session:localStorage.out?null:{user}}}),onAuthStateChange(){},
  signOut:async()=>{localStorage.out='yes';return {}}
  },from(table){return {select(){return this},eq(){return this},order(){return this},
- update(){throw Error('offline')},
- range(){return {count:table==='books'?1:0,data:table==='books'?[{id:'b',title:localStorage.second?'Zweites Konto':'Privat',author:'Autor',user_id:user.id,updated_at:'v1',status:'reading'}]:[]}}}}}}
+ update(patch){
+  if(Object.keys(patch).join()!=='current_page')throw Error('offline');
+  window.progressUpdates=(window.progressUpdates||[]).concat(patch.current_page);
+  Object.assign(book,patch,{updated_at:'v2'});
+  return this
+ },
+ maybeSingle(){return {data:book}},
+ range(){return {count:table==='books'?1:0,data:table==='books'?[book]:[]}}}}}}
  `,
           });
         return r.abort();
@@ -199,7 +206,7 @@ async function run() {
       for (const status of ['unread', 'wishlist', 'abandoned', 'reading', 'finished']) {
         const previous = await picker.elementHandle();
         await picker.selectOption(status);
-        await p.waitForFunction(el => !el.isConnected, previous);
+        await p.waitForFunction((el) => !el.isConnected, previous);
         assert.equal(await picker.inputValue(), status);
         assert.equal(await p.locator('.journal-status').count(), status === 'reading' ? 1 : 0);
         if (status === 'reading') {
@@ -207,7 +214,7 @@ async function run() {
           const control = await picker.boundingBox();
           assert.ok(progress.y >= control.y + control.height);
           assert.match(await p.innerText('.status-date'), /Seit/);
-          assert.ok(await p.isVisible('.journal-status [data-quick-page]'));
+          assert.equal(await p.locator('.page-controls').count(), 0);
         }
       }
       const section = p.locator('.quote-summary');
@@ -311,6 +318,74 @@ async function run() {
     assert.equal(await limited.locator('.book-card').count(), 0);
     await limited.close();
     console.log('Storage error rollback OK');
+    const setProgress = async (tab, enabled) => {
+      await tab.click('[data-action=open-settings]');
+      const appearance = tab.locator('.settings-group summary').filter({ hasText: 'Darstellung' });
+      await appearance.click();
+      await tab.locator('#showProgress').setChecked(enabled);
+      await appearance.click();
+      await tab.keyboard.press('Escape');
+    };
+    const reader = await page();
+    await reader.setInputFiles('#completeBackupFile', {
+      name: 'reading.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          ...fixture,
+          quotes: [],
+          books: fixture.books.map((book, i) => ({
+            ...book,
+            status: 'reading',
+            pages: i ? null : 300,
+            current_page: i ? 0 : 42,
+            finished_at: null,
+          })),
+        }),
+      ),
+    });
+    await reader.waitForSelector('.current-card:nth-child(2)');
+    const storedPage = () =>
+      reader.evaluate(() => JSON.parse(localStorage['bookfolio-snapshot']).books[0].current_page);
+    assert.equal(await reader.locator('#currentReadingSection h2').count(), 1);
+    assert.equal(await reader.locator('.current-card .progress-track').count(), 0);
+    await setProgress(reader, true);
+    await reader.reload();
+    await reader.waitForSelector('.current-card .progress-track');
+    assert.equal(await reader.locator('.current-card .progress-track').count(), 1);
+    assert.equal(await reader.locator('.current-card input').count(), 0);
+    await reader.locator('.current-card:not(:has(.progress-track)) .current-title').click();
+    assert.equal(await reader.locator('#pageRange').count(), 0);
+    await reader.keyboard.press('Escape');
+    await reader.locator('.current-card:has(.progress-track) .current-title').click();
+    const slider = reader.locator('#pageRange');
+    const exact = reader.locator('[data-quick-page]');
+    assert.equal(await slider.inputValue(), '42');
+    await slider.scrollIntoViewIfNeeded();
+    const track = await slider.boundingBox();
+    const midY = track.y + track.height / 2;
+    await reader.mouse.move(track.x + track.width * 0.14 + 5, midY);
+    await reader.mouse.down();
+    await reader.mouse.move(track.x + track.width / 2, midY, { steps: 8 });
+    const live = Number(await slider.inputValue());
+    assert.ok(Math.abs(live - 150) <= 2);
+    assert.equal(await exact.inputValue(), String(live));
+    assert.equal(await reader.innerText('.journal-progress strong'), Math.round(live / 3) + ' %');
+    assert.equal(await storedPage(), 42);
+    await reader.mouse.up();
+    assert.equal(await storedPage(), live);
+    await exact.fill('87');
+    await exact.press('Enter');
+    assert.equal(await slider.inputValue(), '87');
+    assert.equal(await storedPage(), 87);
+    await reader.keyboard.press('Escape');
+    await setProgress(reader, false);
+    await reader.reload();
+    await reader.waitForSelector('.current-card');
+    assert.equal(await reader.locator('.current-card .progress-track').count(), 0);
+    assert.equal(await storedPage(), 87);
+    await reader.close();
+    console.log('Optional progress, unknown length, slider preview and exact page OK');
     cloud = true;
     const c = await page(() => {
       localStorage.setItem(
@@ -325,7 +400,12 @@ async function run() {
     await c.waitForSelector('.book-card');
     assert.equal(await c.locator('.recovery-notice').count(), 0);
     assert.ok(!(await c.innerText('body')).includes('Fremdes Buch'));
+    await setProgress(c, true);
     await c.locator('.book-card').first().click();
+    await c.locator('#pageRange').press('ArrowRight');
+    await c.waitForFunction(() => window.progressUpdates?.length);
+    assert.deepEqual(await c.evaluate(() => window.progressUpdates), [21]);
+    console.log('Isolated progress sync OK');
     await c.selectOption('#readingStatus', 'abandoned');
     await c.keyboard.press('Escape');
     await c.click('[data-action=open-settings]');

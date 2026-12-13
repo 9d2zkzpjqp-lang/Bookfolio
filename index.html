@@ -53,6 +53,7 @@
             <p id="libraryMeta" class="muted">–</p>
           </header>
           <section id="currentReadingSection" class="current-reading-section" aria-label="Gerade lese ich">
+            <h2 class="eyebrow">Gerade lese ich</h2>
             <div id="currentReadingCards" class="current-reading-cards"></div>
           </section>
 
@@ -476,6 +477,13 @@
               </button>
             </div>
           </div>
+          <label class="appearance progress-toggle">
+            Lesefortschritt anzeigen
+            <input id="showProgress" type="checkbox" role="switch" aria-describedby="progressHelp" />
+          </label>
+          <p id="progressHelp" class="muted small">
+            Auf diesem Gerät. Im Buch kannst du die Seite mit dem Regler oder per Eingabe festlegen.
+          </p>
         </details>
       </div>
       <h3 class="eyebrow">Bibliothek</h3>

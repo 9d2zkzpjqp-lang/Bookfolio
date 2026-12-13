@@ -788,8 +788,11 @@ function coverImg(b, c = '') {
   return `<img loading="lazy" decoding="async" class="${c}" src="${esc(b.cover_url || f)}" alt="Cover von ${esc(b.title)}" referrerpolicy="no-referrer" data-fallback="${esc(f)}">`;
 }
 const layoutKey = 'bookfolio-library-layout';
+const progressKey = 'bookfolio-show-progress';
+let showProgress = false;
 let layout = 'grid';
 try {
+  showProgress = localStorage.getItem(progressKey) === 'true';
   if (localStorage.getItem(layoutKey) === 'list') layout = 'list';
 } catch {
   /* The switch also works without persistent storage. */
@@ -805,20 +808,38 @@ function chooseLayout(next) {
   renderLibrary();
 }
 
-function progress(book) {
-  if (!book.pages) return '';
-  const pct = Math.min(100, Math.round(((book.current_page || 0) * 100) / book.pages));
-  return `<div class="progress-track"><span style="width:${pct}%"></span></div>
- <div class="journal-progress" data-quick-control>
- <label>Seite <input data-quick-page="${esc(book.id)}" type="number" inputmode="numeric" min="0" max="${book.pages}" value="${book.current_page || 0}" aria-label="Aktuelle Seite in ${esc(book.title)}"> von ${book.pages}</label>
- <strong>${pct} %</strong></div>`;
+function pageNumber(value, pages) {
+  return Math.max(0, Math.min(pages, Math.round(Number(value) || 0)));
 }
+
+function progress(book, compact = false) {
+  const pages = Number(book.pages);
+  if (!showProgress || !Number.isSafeInteger(pages) || pages <= 0) return '';
+  const page = pageNumber(book.current_page, pages);
+  const pct = Math.round((page * 100) / pages);
+  if (compact)
+    return `<div class="progress-track" role="progressbar" aria-label="Lesefortschritt" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
+  return `<div class="page-controls" data-quick-control="${esc(book.id)}">
+    <div class="journal-progress"><label for="pageRange">Lesefortschritt</label><strong>${pct} %</strong></div>
+    <input id="pageRange" type="range" min="0" max="${pages}" step="1" value="${page}" aria-valuetext="Seite ${page} von ${pages}">
+    <label class="page-entry">Seite <input data-quick-page type="number" inputmode="numeric" min="0" max="${pages}" value="${page}" aria-label="Aktuelle Seite"> von ${pages}</label>
+  </div>`;
+}
+
+function previewPage(input) {
+  const box = input.closest('[data-quick-control]');
+  const range = box.querySelector('input[type=range]');
+  const pages = Number(range.max);
+  const page = pageNumber(input.value, pages);
+  if (input !== range) range.value = page;
+  range.setAttribute('aria-valuetext', `Seite ${page} von ${pages}`);
+  if (input === range) box.querySelector('[data-quick-page]').value = page;
+  box.querySelector('strong').textContent = Math.round((page * 100) / pages) + ' %';
+  return page;
+}
+
 function listInfo(book, count) {
-  const facts = [
-    book.status === 'reading' && book.pages
-      ? `Seite ${book.current_page || 0} von ${book.pages}`
-      : STATUS_LABELS[book.status],
-  ];
+  const facts = [STATUS_LABELS[book.status]];
   if (count) facts.push(count === 1 ? '1 Zitat' : count + ' Zitate');
   if (book.notes?.trim()) facts.push('Notiz');
   return esc(facts.join(' · '));
@@ -861,9 +882,9 @@ function renderLibrary() {
       (b) => `
  <article class="current-card" data-book-id="${esc(b.id)}">
  ${coverImg(b)}
- <div class="current-card-main"><p class="eyebrow">Gerade lese ich</p>
+ <div class="current-card-main">
  <h3><button class="current-title" data-book-id="${esc(b.id)}">${esc(b.title)}</button></h3>
- <p class="author">${esc(b.author || '')}</p>${progress(b)}</div></article>`,
+ <p class="author">${esc(b.author || '')}</p>${progress(b, true)}</div></article>`,
     )
     .join('');
   const books = filteredBooks();
@@ -924,11 +945,7 @@ function renderDetail() {
   const b = state.books.find((x) => x.id === state.activeBookId);
   if (!b) return;
   const stars = starText(b.rating),
-    tags = (b.genres || []).map((g) => `<span class="tag">${esc(g)}</span>`).join(''),
-    progressFact =
-      b.status === 'reading' && b.pages
-        ? `<div class="fact-row"><dt>Aktuelle Seite</dt><dd>${b.current_page || 0} / ${b.pages}</dd></div>`
-        : '';
+    tags = (b.genres || []).map((g) => `<span class="tag">${esc(g)}</span>`).join('');
   const options = Object.entries(STATUS_LABELS)
     .filter(([k]) => k !== 'all')
     .map(([k, v]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${v}</option>`)
@@ -944,9 +961,13 @@ function renderDetail() {
  <div class="status-picker"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg><select id="readingStatus" aria-label="Lesestatus">${options}</select>
  <svg class="journal-icon status-arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
  </div></div>
- ${b.status === 'reading' && (b.started_at || b.pages) ? `<div class="journal-status">
+ ${
+   b.status === 'reading' && (b.started_at || (showProgress && b.pages > 0))
+     ? `<div class="journal-status">
  ${b.started_at ? `<div class="status-date">Seit ${fmtDate(b.started_at)}</div>` : ''}
- ${progress(b)}</div>` : ''}
+ ${progress(b)}</div>`
+     : ''
+ }
  </div>
  <div class="journal-body">
  ${renderSummarySection(b)}
@@ -954,7 +975,7 @@ function renderDetail() {
  <p>${esc(b.notes || 'Noch keine Notizen.')}</p></section>
  ${renderQuotePreview(b)}
  ${tags ? `<div class="tag-row">${tags}</div>` : ''}
- <details class="bibliography"><summary>Buchinformationen</summary><dl class="detail-facts"><div class="fact-row"><dt>Startdatum</dt><dd>${fmtDate(b.started_at)}</dd></div><div class="fact-row"><dt>Enddatum</dt><dd>${fmtDate(b.finished_at)}</dd></div><div class="fact-row"><dt>Seitenzahl</dt><dd>${b.pages || '–'}</dd></div>${progressFact}<div class="fact-row"><dt>Format</dt><dd>${esc(FORMAT_LABELS[b.format] || b.format || '–')}</dd></div><div class="fact-row"><dt>Sprache</dt><dd>${esc(b.language || '–')}</dd></div><div class="fact-row"><dt>Erscheinungsjahr</dt><dd>${b.published_year || '–'}</dd></div><div class="fact-row"><dt>ISBN</dt><dd>${esc(b.isbn || '–')}</dd></div></dl></details>
+ <details class="bibliography"><summary>Buchinformationen</summary><dl class="detail-facts"><div class="fact-row"><dt>Startdatum</dt><dd>${fmtDate(b.started_at)}</dd></div><div class="fact-row"><dt>Enddatum</dt><dd>${fmtDate(b.finished_at)}</dd></div><div class="fact-row"><dt>Seitenzahl</dt><dd>${b.pages || '–'}</dd></div><div class="fact-row"><dt>Format</dt><dd>${esc(FORMAT_LABELS[b.format] || b.format || '–')}</dd></div><div class="fact-row"><dt>Sprache</dt><dd>${esc(b.language || '–')}</dd></div><div class="fact-row"><dt>Erscheinungsjahr</dt><dd>${b.published_year || '–'}</dd></div><div class="fact-row"><dt>ISBN</dt><dd>${esc(b.isbn || '–')}</dd></div></dl></details>
  ${renderReviewsSection(b)}
  <div class="detail-actions"><button class="small-button" data-meta-action="open">Buchdaten ergänzen</button><button class="small-button" data-action="edit-book">Bearbeiten</button><button class="small-button" data-action="mark-finished">Als gelesen markieren</button><button class="small-button danger-button" data-action="delete-book">Löschen</button></div>
  </div>`;
@@ -1006,7 +1027,7 @@ function editBookInline() {
       )
       .join(
         '',
-      )}</select></div><div class="form-grid-two date-grid"><label>Startdatum<input name="started_at" type="date" value="${b.started_at || ''}"></label><label>Enddatum<input name="finished_at" type="date" value="${b.finished_at || ''}"></label></div><div class="form-grid-two"><label>Seitenzahl<input name="pages" type="number" min="0" value="${b.pages || ''}"></label><label>Aktuelle Seite<input name="current_page" type="number" min="0" value="${b.current_page || 0}"></label></div><div class="form-grid-two"><label>Format<select name="format" class="select-field">${Object.entries(
+      )}</select></div><div class="form-grid-two date-grid"><label>Startdatum<input name="started_at" type="date" value="${b.started_at || ''}"></label><label>Enddatum<input name="finished_at" type="date" value="${b.finished_at || ''}"></label></div><div class="form-grid-two"><label>Seitenzahl<input name="pages" type="number" min="0" value="${b.pages || ''}"></label>${showProgress ? `<label>Aktuelle Seite<input name="current_page" type="number" min="0" value="${b.current_page || 0}"></label>` : ''}</div><div class="form-grid-two"><label>Format<select name="format" class="select-field">${Object.entries(
       FORMAT_LABELS,
     )
       .map(([k, v]) => `<option value="${k}" ${b.format === k ? 'selected' : ''}>${v}</option>`)
@@ -1119,7 +1140,7 @@ function editBookInline() {
       started_at: f.get('started_at') || null,
       finished_at: f.get('finished_at') || null,
       pages: f.get('pages') ? Number(f.get('pages')) : null,
-      current_page: f.get('current_page') ? Number(f.get('current_page')) : 0,
+      current_page: f.has('current_page') ? Number(f.get('current_page') || 0) : b.current_page,
       format: f.get('format'),
       language: f.get('language').trim(),
       genres: selectedTags,
@@ -1551,6 +1572,18 @@ async function importJson(file) {
   }
 }
 function bindEvents() {
+  const toggle = $('#showProgress');
+  toggle.checked = showProgress;
+  toggle.addEventListener('change', () => {
+    showProgress = toggle.checked;
+    try {
+      localStorage.setItem(progressKey, String(showProgress));
+    } catch {
+      toast('Ansicht nur für diese Sitzung geändert');
+    }
+    renderLibrary();
+    if ($('#detailSheet.open .journal-body')) renderDetail();
+  });
   const more = $('#moreStatuses');
   for (const button of $$('#moreStatuses ~ [data-filter]')) {
     more.add(new Option(button.textContent, button.dataset.filter));
@@ -1734,21 +1767,30 @@ function bindEvents() {
       }
     }
   });
-  document.addEventListener('change', async (e) => {
-    const input = e.target.closest('[data-quick-page]');
-    if (!input) return;
-    const b = state.books.find((x) => x.id === input.dataset.quickPage);
-    if (!b) return;
-    let n = Number(input.value);
-    if (!Number.isFinite(n)) n = b.current_page || 0;
-    n = Math.max(0, Math.round(n));
-    if (b.pages) n = Math.min(n, b.pages);
-    b.current_page = n;
-    if (await persistBook(b)) {
+  document.addEventListener('input', ({ target }) => {
+    if (target.matches('[data-quick-control] input') && target.value !== '') previewPage(target);
+  });
+  document.addEventListener('change', async ({ target }) => {
+    if (!target.matches('[data-quick-control] input')) return;
+    const box = target.closest('[data-quick-control]');
+    const book = state.books.find((b) => b.id === box.dataset.quickControl);
+    if (!book || !showProgress || book.status !== 'reading') return;
+    if (target.value === '') target.value = book.current_page || 0;
+    const page = previewPage(target);
+    target.value = page;
+    if (page === book.current_page) return;
+    book.current_page = page;
+    const controls = box.querySelectorAll('input');
+    if (cloud) controls.forEach((control) => (control.disabled = true));
+    const saved = await persistBook(book);
+    controls.forEach((control) => (control.disabled = false));
+    if (saved) {
       renderLibrary();
-      toast(`Seite ${n} gespeichert`);
+    } else if (box.isConnected) {
+      const range = box.querySelector('input[type=range]');
+      range.value = book.current_page || 0;
+      previewPage(range);
     }
-    if (state.activeBookId === b.id && $('#detailSheet.open .journal-body')) renderDetail();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('[data-quick-page]')) {

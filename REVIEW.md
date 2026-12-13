@@ -1,5 +1,11 @@
 # Bookfolio – Technischer Review
 
+## Optionaler Lesefortschritt · unveröffentlicht
+
+Die Einstellung bleibt lokal im Browser. Nur eine bestätigte Seitenänderung am Buch nutzt die bestehende Speicherung und Synchronisation. Die Anzeige lässt sich ohne Änderung der Buchdaten deaktivieren. Bei unbekannter Seitenzahl entfällt der Regler.
+
+Die Browserprüfung umfasst die Voreinstellung, beide Schalterstellungen nach dem Neuladen, Bücher mit und ohne Seitenzahl, die Vorschau beim Ziehen, die genaue Eingabe sowie den Abgleich mit einem simulierten Supabase-Client. Sichtprüfung mit Beispieldaten in Chromium bei 320, 390, 820 und 1440 Pixeln. Touch-Bedienung unter iOS und produktive Synchronisation bleiben ungeprüft.
+
 ## Kompakter Buchkopf · rc15
 
 Der Browsertest prüft fünf leere Sterne mit zugänglicher Beschriftung sowie die Zahlenangabe bei bewerteten Büchern. Die Statusauswahl bleibt ein natives Auswahlfeld. tests/browser.cjs prüft bei 320, 390, 820 und 1440 CSS-Pixeln alle fünf Statuswechsel, die Position unter der Bewertung, die Mindesthöhe von 44 Pixeln und die Fortschrittsanzeige. Bei 390 Pixeln wächst die Coverbreite auf 148 Pixel, bei 320 bleibt sie zum Schutz langer Titel bei 86 Pixeln. Sichtprüfung in Chromium mit Beispieldaten, iOS Safari auf einem echten Gerät bleibt offen.
