@@ -1,6 +1,6 @@
 # Bookfolio
 
-Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. Dieser Entwicklungsstand **V0.8.0-rc11-dev** basiert auf rc10. Er ist nicht veröffentlicht.
+Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. Die Version **V0.8.0-rc11** basiert auf rc10.
 
 ## Bedienung
 
@@ -32,6 +32,6 @@ npm run check
 
 Alternativ verweist die Umgebungsvariable CHROMIUM auf eine vorhandene Chromium-Datei. Einzelprüfungen sind npm test, npm run test:db und npm run test:browser. SCREENSHOTS kann beim Browserlauf ein Ausgabeziel außerhalb des Projekts angeben.
 
-Die Datenbanktests laden schema.sql, quotes-migration.sql und metadata-migration.sql in flüchtiges PostgreSQL mit simulierter Authentifizierung. Der Entwicklungsstand benötigt keine neue SQL-Migration. Historische Update-Anleitungen gelten nur für die dort genannten Versionen.
+Die Datenbanktests laden schema.sql, quotes-migration.sql und metadata-migration.sql in flüchtiges PostgreSQL mit simulierter Authentifizierung. Die Version benötigt keine neue SQL-Migration. Historische Update-Anleitungen gelten nur für die dort genannten Versionen.
 
 Weitere Hinweise enthalten ROADMAP.md, REVIEW.md, CHANGELOG.md und AGENTS.md.

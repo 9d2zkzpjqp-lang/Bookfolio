@@ -1,6 +1,6 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht · V0.8.0-rc11-dev
+## V0.8.0-rc11 · 13. Dezember 2026
 
 - Kontogetrennte lokale Kopien und Rettungsdaten, Abmeldung auf dem aktuellen Gerät, vollständiger seitenweiser Abruf und Erkennung unvollständiger Antworten.
 - Feldweise Buchänderungen mit Versionsprüfung, lokale IndexedDB-Entwürfe und manueller Konfliktabgleich.
