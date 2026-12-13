@@ -1,6 +1,6 @@
 # Bookfolio – Technischer Review
 
-## Lesekarten, Kurzinhalt und Fortschritt · unveröffentlicht
+## Lesekarten, Kurzinhalt und Fortschritt · rc17
 
 Die Coverrahmen sind bei 390 CSS-Pixeln 90 × 135 Pixel groß. Quadratische Bilder bis 2048 Pixel Kantenlänge werden nur vergrößert, wenn die äußeren Sechstel vollständig transparent sind. Für externe HTTPS-Bilder kann hierzu eine weitere anonyme Anfrage an dieselbe Bildadresse nötig sein. Die Erkennung wird für bis zu 50 Adressen im Arbeitsspeicher zwischengespeichert. Ohne Lesefreigabe durch den Bildserver oder bei undurchsichtigen Rändern bleibt das vollständige Cover erhalten. Gespeicherte Coverlinks ändern sich nicht.
 

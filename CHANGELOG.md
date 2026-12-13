@@ -1,6 +1,6 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht
+## V0.8.0-rc17 · 13. Dezember 2026
 
 - Einheitliche Coverrahmen im Format 2:3 und gleich hohe Karten unter „Gerade lese ich“. Bei quadratischen Bildern können transparente Seitenränder entfallen.
 - Der Kurzinhalt zeigt bis zu acht Zeilen in größerer Schrift. „Mehr anzeigen“ erscheint nur, wenn der Text tatsächlich länger ist.
