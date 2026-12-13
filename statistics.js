@@ -1,4 +1,4 @@
-import { completedIn } from './books.js?v=0.8.0-rc14';
+import { completedIn } from './books.js?v=0.8.0-rc15';
 export function renderStatistics({ state, $, esc, coverImg, safeDate, MONTHS, GENRE_COLORS }) {
   const y = state.statsYear;
   $('#statsYear').textContent = y;

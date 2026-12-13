@@ -1,6 +1,6 @@
 # Bookfolio – Technischer Review
 
-## Kompakter Buchkopf · unveröffentlicht
+## Kompakter Buchkopf · rc15
 
 Der Browsertest prüft fünf leere Sterne mit zugänglicher Beschriftung sowie die Zahlenangabe bei bewerteten Büchern. Die Statusauswahl bleibt ein natives Auswahlfeld. tests/browser.cjs prüft bei 320, 390, 820 und 1440 CSS-Pixeln alle fünf Statuswechsel, die Position unter der Bewertung, die Mindesthöhe von 44 Pixeln und die Fortschrittsanzeige. Bei 390 Pixeln wächst die Coverbreite auf 148 Pixel, bei 320 bleibt sie zum Schutz langer Titel bei 86 Pixeln. Sichtprüfung in Chromium mit Beispieldaten, iOS Safari auf einem echten Gerät bleibt offen.
 
