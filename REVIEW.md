@@ -1,6 +1,6 @@
 # Bookfolio – Technischer Review
 
-## Mobile Bibliothek und Buchtitel · unveröffentlicht
+## Mobile Bibliothek und Buchtitel · rc13
 
 Die zweizeilige Leiste aus rc12 beanspruchte zu viel Höhe. tests/browser.cjs prüft die kompakte Auswahl und den Wechsel zurück zu „Alle“. Im Buch orientierte sich die Titelgröße am Fenster, obwohl das Cover einen Teil der Breite belegt. Bei langen Wörtern richtet sie sich jetzt nach der Textspalte. Sehr lange Einzelwörter können weiterhin umbrechen. Safari auf dem iPhone bleibt separat zu prüfen.
 

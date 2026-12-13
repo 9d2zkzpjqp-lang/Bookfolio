@@ -1,6 +1,6 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht
+## V0.8.0-rc13 · 13. Dezember 2026
 
 - Auf schmalen Geräten stehen drei Direktfilter und „Weitere“ in einer Zeile. Der ausgewählte Lesestatus bleibt sichtbar.
 - Lange Wörter im Buchtitel nutzen eine an die Textspalte angepasste Schriftgröße.

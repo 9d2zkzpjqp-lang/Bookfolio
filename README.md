@@ -1,6 +1,6 @@
 # Bookfolio
 
-Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. **V0.8.0-rc12 · Lesejournal Klassik**
+Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. **V0.8.0-rc13 · Lesejournal Klassik**
 
 ## Bedienung
 
