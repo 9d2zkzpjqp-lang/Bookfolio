@@ -1,6 +1,6 @@
 # Bookfolio – Technischer Review
 
-## Cover und Seiteneingabe · unveröffentlicht
+## Cover und Seiteneingabe · rc18
 
 Die Lesekarten, das Raster, die Liste und der Buchkopf verwenden dieselbe Darstellung. Bei quadratischen Apple-Miniaturen prüft die App bei Bedarf eine andere Größenvariante derselben Bildadresse. Die automatische Randprüfung für Bilder bis 2048 Pixel Kantenlänge setzt transparente Außenstreifen oder gleichfarbige Außenstreifen mit symmetrischen, durchgehenden Kanten voraus. Sie ist eine Heuristik. Für externe Bilder kann eine weitere anonyme Anfrage nötig sein. Bei gesperrter Analyse bleibt das Original sichtbar. Manuelles Füllen beschneidet das Bild mittig. Das Gerät speichert die Wahl unter einem Hash aus Konto, Buch-ID und Bildadresse. Es gibt keine Änderung am Buchdatensatz.
 

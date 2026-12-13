@@ -1,4 +1,4 @@
-import { normalizeBook } from './books.js?v=0.8.0-rc17';
+import { normalizeBook } from './books.js?v=0.8.0-rc18';
 export const IMPORT_FIELDS = [
   'id',
   'title',
