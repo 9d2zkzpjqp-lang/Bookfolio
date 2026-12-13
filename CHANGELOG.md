@@ -1,6 +1,6 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht
+## V0.8.0-rc14 · 13. Dezember 2026
 
 - Größere Cover in der mobilen Buchansicht. Der Bewertungstext wandert bei Bedarf als Ganzes unter die Sterne.
 

@@ -1,15 +1,15 @@
-import { accountForms } from './auth.js?v=0.8.0-rc13';
-import { renderStatistics } from './statistics.js?v=0.8.0-rc13';
-import { normalizeBook } from './books.js?v=0.8.0-rc13';
+import { accountForms } from './auth.js?v=0.8.0-rc14';
+import { renderStatistics } from './statistics.js?v=0.8.0-rc14';
+import { normalizeBook } from './books.js?v=0.8.0-rc14';
 import {
   IMPORT_FIELDS,
   duplicateBook,
   validateBook,
   validateBackup,
   planBackup,
-} from './backup.js?v=0.8.0-rc13';
-import { openSheet, hideDialogs, initDialogs } from './dialogs.js?v=0.8.0-rc13';
-import { perlentaucherLinkForBook } from './reviews.js?v=0.8.0-rc13';
+} from './backup.js?v=0.8.0-rc14';
+import { openSheet, hideDialogs, initDialogs } from './dialogs.js?v=0.8.0-rc14';
+import { perlentaucherLinkForBook } from './reviews.js?v=0.8.0-rc14';
 import {
   ownerKey,
   loadLibrary,
@@ -18,17 +18,17 @@ import {
   same,
   changes,
   mergeChanges,
-} from './data.js?v=0.8.0-rc13';
-import { completedIn, statusPatch, stars as starText } from './books.js?v=0.8.0-rc13';
-import { normalizeBookDescription, prepareDescriptionForDisplay } from './description-text.js?v=0.8.0-rc13';
+} from './data.js?v=0.8.0-rc14';
+import { completedIn, statusPatch, stars as starText } from './books.js?v=0.8.0-rc14';
+import { normalizeBookDescription, prepareDescriptionForDisplay } from './description-text.js?v=0.8.0-rc14';
 import {
   lookupBookMetadata,
   makeMetadataPatch,
   missingFields,
   searchBookCatalog,
   lookupSelectedCatalogBook,
-} from './metadata.js?v=0.8.0-rc13';
-const APP_BUILD = 'V0.8.0-rc13';
+} from './metadata.js?v=0.8.0-rc14';
+const APP_BUILD = 'V0.8.0-rc14';
 const CONFIG = window.BOOKSHELF_CONFIG || {},
   SUPABASE_JS_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/+esm',
   LOCAL_KEY = 'meine-bibliothek-v02',

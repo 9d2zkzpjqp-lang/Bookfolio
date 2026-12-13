@@ -1,6 +1,6 @@
 # Bookfolio – Technischer Review
 
-## Cover in der Buchansicht · unveröffentlicht
+## Cover in der Buchansicht · rc14
 
 Bei 390 CSS-Pixeln Bildschirmbreite wächst das Cover von knapp 90 auf rund 133 Pixel. tests/browser.cjs prüft bei 320 und 390 Pixeln die Breite von Cover und Titelspalte sowie den Wortumbruch. Die Sichtprüfung in Chromium mit „Kin“ und einem langen Titel ersetzt keinen Gerätetest in Safari.
 
