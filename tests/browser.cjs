@@ -172,6 +172,12 @@ async function run() {
       await p.click(`.book-card[data-book-id="${result.books[0].id}"]`);
       await shot(width + '-book');
       await p.evaluate(() => document.fonts.ready);
+      if (width <= 390) {
+        const cover = await p.locator('.journal-cover').boundingBox();
+        const title = await p.locator('.journal-intro h2').boundingBox();
+        assert.ok(cover.width >= (width === 390 ? 130 : 85));
+        assert.ok(cover.x + cover.width < title.x && title.width >= 179);
+      }
       assert.ok(
         await p.locator('.journal-intro h2').evaluate((title) => {
           const text = title.firstChild;

@@ -3080,8 +3080,9 @@ body {
   overflow-wrap: anywhere;
 }
 .journal-cover {
-  width: 95px;
-  max-height: 164px;
+  /* Auf schmalen Geräten 180px für den Titel und 14px Abstand freihalten. */
+  width: min(34vw, 150px, 100% - 194px);
+  max-height: 255px;
   flex: none;
 }
 .journal-intro > div {
@@ -3108,6 +3109,9 @@ body {
   color: var(--accent);
   font-size: 1.15rem;
   flex-wrap: wrap;
+}
+.journal-intro .rating-line span {
+  display: inline-block;
 }
 .journal-body {
   min-width: 0;
@@ -3373,9 +3377,6 @@ body {
   }
   .journal-intro {
     gap: 14px;
-  }
-  .journal-cover {
-    width: min(23vw, 95px);
   }
 }
 @media (max-width: 380px) {

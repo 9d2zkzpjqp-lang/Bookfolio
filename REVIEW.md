@@ -1,5 +1,9 @@
 # Bookfolio – Technischer Review
 
+## Cover in der Buchansicht · unveröffentlicht
+
+Bei 390 CSS-Pixeln Bildschirmbreite wächst das Cover von knapp 90 auf rund 133 Pixel. tests/browser.cjs prüft bei 320 und 390 Pixeln die Breite von Cover und Titelspalte sowie den Wortumbruch. Die Sichtprüfung in Chromium mit „Kin“ und einem langen Titel ersetzt keinen Gerätetest in Safari.
+
 ## Mobile Bibliothek und Buchtitel · rc13
 
 Die zweizeilige Leiste aus rc12 beanspruchte zu viel Höhe. tests/browser.cjs prüft die kompakte Auswahl und den Wechsel zurück zu „Alle“. Im Buch orientierte sich die Titelgröße am Fenster, obwohl das Cover einen Teil der Breite belegt. Bei langen Wörtern richtet sie sich jetzt nach der Textspalte. Sehr lange Einzelwörter können weiterhin umbrechen. Safari auf dem iPhone bleibt separat zu prüfen.

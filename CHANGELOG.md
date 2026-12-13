@@ -1,5 +1,9 @@
 # Bookfolio – Änderungsverlauf
 
+## Unveröffentlicht
+
+- Größere Cover in der mobilen Buchansicht. Der Bewertungstext wandert bei Bedarf als Ganzes unter die Sterne.
+
 ## V0.8.0-rc13 · 13. Dezember 2026
 
 - Auf schmalen Geräten stehen drei Direktfilter und „Weitere“ in einer Zeile. Der ausgewählte Lesestatus bleibt sichtbar.
