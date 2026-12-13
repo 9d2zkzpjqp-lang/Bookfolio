@@ -14,6 +14,8 @@ const fixture = {
     notes,
     id: randomUUID(),
     rating: 4.5,
+    pages: 300,
+    started_at: '2026-02-01',
     status: 'finished',
     finished_at: '2026-03-01',
   })),
@@ -175,7 +177,7 @@ async function run() {
       if (width <= 390) {
         const cover = await p.locator('.journal-cover').boundingBox();
         const title = await p.locator('.journal-intro h2').boundingBox();
-        assert.ok(cover.width >= (width === 390 ? 130 : 85));
+        assert.ok(cover.width >= (width === 390 ? 147 : 85));
         assert.ok(cover.x + cover.width < title.x && title.width >= 179);
       }
       assert.ok(
@@ -190,6 +192,24 @@ async function run() {
           });
         }),
       );
+      const picker = p.locator('.journal-intro #readingStatus');
+      const rating = await p.locator('.journal-intro .rating-line').boundingBox();
+      const bounds = await picker.boundingBox();
+      assert.ok(bounds.y >= rating.y + rating.height && bounds.height >= 44);
+      for (const status of ['unread', 'wishlist', 'abandoned', 'reading', 'finished']) {
+        const previous = await picker.elementHandle();
+        await picker.selectOption(status);
+        await p.waitForFunction(el => !el.isConnected, previous);
+        assert.equal(await picker.inputValue(), status);
+        assert.equal(await p.locator('.journal-status').count(), status === 'reading' ? 1 : 0);
+        if (status === 'reading') {
+          const progress = await p.locator('.journal-status').boundingBox();
+          const control = await picker.boundingBox();
+          assert.ok(progress.y >= control.y + control.height);
+          assert.match(await p.innerText('.status-date'), /Seit/);
+          assert.ok(await p.isVisible('.journal-status [data-quick-page]'));
+        }
+      }
       const section = p.locator('.quote-summary');
       assert.equal(await section.locator('button').count(), 2);
       const [add, upload] = await section

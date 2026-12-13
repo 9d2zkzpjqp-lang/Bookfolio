@@ -935,16 +935,20 @@ function renderDetail() {
     .join('');
   $('#detailContent').innerHTML = `
  <div class="journal-bar"><button data-action="close-detail"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${state.currentView === 'stats' ? 'Statistik' : 'Bibliothek'}</button><div class="book-menu-area"><button class="icon-button" data-action="book-menu-toggle" aria-label="Buchmenü öffnen">•••</button><div class="book-menu hidden" id="bookMenu"><button data-meta-action="open" type="button">Cover &amp; Buchdaten ergänzen</button><button data-action="edit-book" type="button">Bearbeiten</button></div></div></div>
+ <div class="journal-head">
  <div class="journal-intro">${coverImg(b, 'journal-cover')}
  <div><p class="eyebrow">${esc([b.genres?.[0] || FORMAT_LABELS[b.format], b.published_year].filter(Boolean).join(' · '))}</p>
  <h2 class="${/\S{14,}/.test(b.title) ? 'long-word' : ''}">${esc(b.title)}</h2>
  ${b.author ? `<button class="author-link" data-author-open="${encodeURIComponent(b.author)}">${esc(b.author)}</button>` : ''}
  <div class="rating-line">${stars} <span>${b.rating ? Number(b.rating).toLocaleString('de-DE') + ' / 5' : 'Noch nicht bewertet'}</span></div>
+ <div class="status-picker"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg><select id="readingStatus" aria-label="Lesestatus">${options}</select>
+ <svg class="journal-icon status-arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
  </div></div>
+ ${b.status === 'reading' && (b.started_at || b.pages) ? `<div class="journal-status">
+ ${b.started_at ? `<div class="status-date">Seit ${fmtDate(b.started_at)}</div>` : ''}
+ ${progress(b)}</div>` : ''}
+ </div>
  <div class="journal-body">
- <div class="journal-status"><div><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg><select id="readingStatus" aria-label="Lesestatus">${options}</select>
- <span>${b.status === 'reading' && b.started_at ? 'Seit ' + fmtDate(b.started_at) : ''}</span></div>
- ${b.status === 'reading' ? progress(b) : ''}</div>
  ${renderSummarySection(b)}
  <section class="journal-notes"><h3>Meine Notizen<button aria-label="Notizen bearbeiten" data-action="edit-notes"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button></h3>
  <p>${esc(b.notes || 'Noch keine Notizen.')}</p></section>

@@ -1,5 +1,9 @@
 # Bookfolio – Änderungsverlauf
 
+## Unveröffentlicht
+
+- Der Lesestatus steht direkt unter der Bewertung. Das Cover ist größer, bei langen Titeln und schmalen Geräten bleibt Platz für die Schrift. Startdatum und Seitenfortschritt erscheinen bei laufender Lektüre unter dem Buchkopf.
+
 ## V0.8.0-rc14 · 13. Dezember 2026
 
 - Größere Cover in der mobilen Buchansicht. Der Bewertungstext wandert bei Bedarf als Ganzes unter die Sterne.

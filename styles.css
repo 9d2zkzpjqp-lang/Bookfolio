@@ -2800,7 +2800,7 @@ body {
 .journal-progress,
 .journal-bar,
 .journal-intro,
-.journal-status > div:first-child,
+.status-picker,
 .journal-notes h3,
 .settings-group summary {
   display: flex;
@@ -3081,8 +3081,8 @@ body {
 }
 .journal-cover {
   /* Auf schmalen Geräten 180px für den Titel und 14px Abstand freihalten. */
-  width: min(34vw, 150px, 100% - 194px);
-  max-height: 255px;
+  width: min(38vw, 168px, 100% - 194px);
+  max-height: 286px;
   flex: none;
 }
 .journal-intro > div {
@@ -3131,25 +3131,52 @@ body {
   box-shadow: none;
 }
 .journal-status {
-  padding: 10px 16px;
+  margin-bottom: 19px;
 }
-.journal-status > div:first-child {
-  gap: 6px;
+.status-picker {
+  position: relative;
+  max-width: 240px;
+  margin: 14px auto 0;
+  background: white;
+  border-radius: 12px;
 }
-.journal-status select {
-  min-height: 42px;
-  font-weight: 700;
-  color: var(--ink);
+.status-picker .journal-icon {
+  position: absolute;
+  left: 10px;
+  width: 18px;
+  pointer-events: none;
+}
+.status-picker .status-arrows {
+  left: auto;
+  right: 9px;
+  stroke-width: 2;
+}
+.status-picker select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 30px 8px 35px;
   border: 0;
+  border-radius: inherit;
   background: transparent;
-  max-width: 60%;
-  padding: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
 }
-.journal-status > div:first-child span {
-  font-size: 0.79rem;
-  margin-left: auto;
-  text-align: right;
+.status-picker select:active {
+  background: #98502d0a;
+}
+.status-date {
+  font-size: 0.85rem;
   color: var(--muted);
+}
+.journal-status .progress-track:first-child,
+#detailContent .journal-body > :first-child {
+  margin-top: 0;
 }
 .journal-body .detail-block,
 .journal-notes {
@@ -3326,16 +3353,18 @@ body {
   .journal-bar {
     grid-column: 1/-1;
   }
-  .journal-intro {
+  .journal-head {
     position: sticky;
     top: 14px;
+  }
+  .journal-intro {
     flex-direction: column;
     text-align: center;
     align-items: center;
   }
   .journal-cover {
-    width: min(70%, 196px);
-    max-height: 300px;
+    width: min(78%, 218px);
+    max-height: 336px;
   }
   .journal-intro .author-link {
     text-align: center;
