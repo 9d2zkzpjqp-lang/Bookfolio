@@ -1,5 +1,9 @@
 # Bookfolio – Technischer Review
 
+## Zitate in der Buchansicht
+
+Browserprüfung für Anordnung, Mindesthöhe, Dateiauswahl und manuelle Eingabe in tests/browser.cjs ergänzt.
+
 Basis 777d636 vom 28. Oktober 2026. Überprüfung des lokalen Entwicklungsstands am 12. und 13. Dezember 2026. Die Angaben beziehen sich auf den Quellcode und isolierte Tests.
 
 | Befund | Priorität | Stand und Nachweis |

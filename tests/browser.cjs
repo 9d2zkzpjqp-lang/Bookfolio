@@ -142,6 +142,13 @@ async function run() {
       await shot(width + '-library');
       await p.locator('.book-card').first().click();
       await shot(width + '-book');
+      const section = p.locator('.quote-summary');
+      assert.equal(await section.locator('button').count(), 2);
+      const [add, upload] = await section.locator('button').evaluateAll(nodes =>
+        nodes.map(node => node.getBoundingClientRect().toJSON()));
+      assert.ok(Math.abs(add.width - upload.width) < 1 && add.height === upload.height);
+      assert.ok(add.height >= 44 && add.right < upload.left);
+      if (output) await section.screenshot({path: path.join(output, width + '-quotes.png')});
       assert.match(await p.innerText('.rating-line'), /★★★★½.*4,5/);
       await p.keyboard.press('Escape');
       assert.equal(await p.locator('.sheet.open').count(), 0);
@@ -161,7 +168,13 @@ async function run() {
         document.querySelector('#libraryMeta').textContent.includes('1 dieses Jahr') ||
         new Date().getFullYear() !== 2026,
     );
-    await p.click('[data-quote-action=first-quote]');
+    const [chooser] = await Promise.all([
+      p.waitForEvent('filechooser'),
+      p.click('.quote-actions [data-quote-action=pick-file]'),
+    ]);
+    assert.equal(await chooser.element().getAttribute('id'), 'quotesFile');
+    await chooser.setFiles([]);
+    await p.click('[data-quote-action=new-quote]');
     await p.fill('#manualQuoteForm textarea', 'Erstes Zitat');
     await p.click('#manualQuoteForm button');
     await p.waitForSelector('.quotes-toolbar');

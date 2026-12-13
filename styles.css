@@ -1638,10 +1638,6 @@ h2 {
   margin-top: 27px;
 }
 .quote-heading {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
   margin-bottom: 12px;
 }
 .quote-heading .eyebrow {
@@ -1659,16 +1655,6 @@ h2 {
   color: #866c57;
   font-weight: 700;
   margin-left: 5px;
-}
-.quote-mini-button {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  background: #faf6f0;
-  color: var(--ink);
-  border-radius: 50%;
-  font-size: 1.45rem;
-  cursor: pointer;
 }
 .quote-peek {
   width: 100%;
@@ -1702,13 +1688,34 @@ h2 {
   font-weight: 650;
   align-self: flex-end;
 }
-.quote-peek.empty-quote {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.92rem;
+.quote-empty {
+  margin: 0;
   color: var(--muted);
-  gap: 12px;
+  font-size: 0.94rem;
+}
+.quote-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.quote-actions .small-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  min-height: 46px;
+}
+.quote-actions svg {
+  flex: 0 0 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .quotes-sheet {
   padding-bottom: calc(32px + env(safe-area-inset-bottom));
@@ -2710,7 +2717,6 @@ button.book-card,
 .detail-close-button,
 .small-button,
 .text-button,
-.quote-mini-button,
 .segment,
 .chip,
 .nav-item {

@@ -2175,8 +2175,21 @@ function renderQuotePreview(book) {
   const qs = qsFor(book.id),
     last = qs[0];
   return `<section class="detail-block quote-summary">
-    <div class="quote-heading"><div><p class="eyebrow">Fundstellen</p><h3>Markierungen & Zitate <span class="quote-count">${qs.length || ''}</span></h3></div><button class="quote-mini-button" data-quote-action="pick-file" data-quote-book="${esc(book.id)}" aria-label="Markierungen importieren">＋</button></div>
-    ${last ? `<button class="quote-peek" data-quote-action="open-quotes" data-quote-book="${esc(book.id)}"><span class="quote-mark">“</span><span>${esc(last.body.slice(0, 185))}${last.body.length > 185 ? ' …' : ''}</span><span class="quote-peek-foot">Alle ${qs.length} anzeigen →</span></button>` : `<button class="quote-peek empty-quote" data-quote-action="pick-file" data-quote-book="${esc(book.id)}">TXT oder Markdown importieren <span>↗</span></button><button class="small-button" data-quote-action="first-quote" data-quote-book="${esc(book.id)}">＋ Zitat hinzufügen</button>`}
+    <div class="quote-heading">
+      <p class="eyebrow">Fundstellen</p>
+      <h3>Markierungen &amp; Zitate <span class="quote-count">${qs.length || ''}</span></h3>
+    </div>
+    ${last ? `<button class="quote-peek" data-quote-action="open-quotes" data-quote-book="${esc(book.id)}"><span class="quote-mark">“</span><span>${esc(last.body.slice(0, 185))}${last.body.length > 185 ? ' …' : ''}</span><span class="quote-peek-foot">Alle ${qs.length} anzeigen →</span></button>` : '<p class="quote-empty">Noch keine Zitate gespeichert.</p>'}
+    <div class="quote-actions">
+      <button type="button" class="small-button" data-quote-action="new-quote" data-quote-book="${esc(book.id)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Zitat hinzufügen
+      </button>
+      <button type="button" class="small-button" data-quote-action="pick-file" data-quote-book="${esc(book.id)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Importieren
+      </button>
+    </div>
   </section>`;
 }
 function quoteMeta(q) {
@@ -2484,7 +2497,7 @@ function bindQuoteEvents() {
         openBook(state.quoteTargetBookId);
       } else if (action === 'return-list') renderQuotesSheet(state.quoteTargetBookId);
       else if (action === 'confirm-import') await confirmQuoteImport();
-      else if (action === 'first-quote') {
+      else if (action === 'new-quote') {
         state.quoteTargetBookId = btn.dataset.quoteBook;
         openManualQuote();
         openSheet('#quotesSheet');
