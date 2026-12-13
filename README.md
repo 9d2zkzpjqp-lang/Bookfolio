@@ -1,6 +1,6 @@
 # Bookfolio
 
-Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. Die Version **V0.8.0-rc11** basiert auf rc10.
+Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. Der Entwicklungsstand **V0.8.0-rc12-dev** basiert auf rc11.
 
 ## Bedienung
 

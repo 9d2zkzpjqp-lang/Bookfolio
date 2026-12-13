@@ -1,6 +1,6 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht
+## Unveröffentlicht · V0.8.0-rc12-dev
 
 Zitate in der Buchansicht über zwei gleich große Schaltflächen hinzufügen oder importieren. Das doppelte Plus entfällt.
 

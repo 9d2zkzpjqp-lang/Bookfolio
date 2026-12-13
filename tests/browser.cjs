@@ -181,6 +181,27 @@ async function run() {
     assert.equal((await snapshot()).quotes.length, 2);
     await p.keyboard.press('Escape');
     await p.locator('.book-card').first().click();
+    const target = await p.locator('.quote-actions [data-quote-action=pick-file]').getAttribute('data-quote-book');
+    assert.equal((await snapshot()).quotes.find(q => q.body === 'Erstes Zitat').book_id, target);
+    const [importer] = await Promise.all([
+      p.waitForEvent('filechooser'),
+      p.click('.quote-actions [data-quote-action=pick-file]'),
+    ]);
+    await importer.setFiles({
+      name: 'James.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('# James\n## Anmerkungen\n> Aus Yomu importiert'),
+    });
+    assert.equal(await p.inputValue('#quoteImportBook'), target);
+    await p.click('[data-quote-action=confirm-import]');
+    await p.waitForSelector('.quotes-toolbar');
+    const imported = (await snapshot()).quotes;
+    assert.equal(imported.length, 3);
+    assert.equal(imported.find(q => q.body === 'Aus Yomu importiert').book_id, target);
+    assert.equal(imported.find(q => q.body === 'Zitat B').book_id, fixture.books[1].id);
+    console.log('Manual quote and Yomu import assigned to the selected edition OK');
+    await p.keyboard.press('Escape');
+    await p.locator('.book-card').first().click();
     await p.click('[data-action=book-menu-toggle]');
     await p.click('#bookMenu [data-action=edit-book]');
     await p.selectOption('#editBookForm [name=rating]', '3.5');
