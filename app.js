@@ -837,7 +837,12 @@ function renderLibrary() {
   $$('[data-layout]').forEach((btn) =>
     btn.setAttribute('aria-pressed', String(btn.dataset.layout === layout)),
   );
-  $$('#statusFilters .chip').forEach((btn) => {
+  const more = $('#moreStatuses');
+  more.value = [...more.options].some((option) => option.value === state.activeFilter)
+    ? state.activeFilter
+    : '';
+  more.classList.toggle('active', !!more.value);
+  $$('#statusFilters [data-filter]').forEach((btn) => {
     const active = btn.dataset.filter === state.activeFilter;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
@@ -932,7 +937,7 @@ function renderDetail() {
  <div class="journal-bar"><button data-action="close-detail"><svg class="journal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${state.currentView === 'stats' ? 'Statistik' : 'Bibliothek'}</button><div class="book-menu-area"><button class="icon-button" data-action="book-menu-toggle" aria-label="Buchmenü öffnen">•••</button><div class="book-menu hidden" id="bookMenu"><button data-meta-action="open" type="button">Cover &amp; Buchdaten ergänzen</button><button data-action="edit-book" type="button">Bearbeiten</button></div></div></div>
  <div class="journal-intro">${coverImg(b, 'journal-cover')}
  <div><p class="eyebrow">${esc([b.genres?.[0] || FORMAT_LABELS[b.format], b.published_year].filter(Boolean).join(' · '))}</p>
- <h2>${esc(b.title)}</h2>
+ <h2 class="${/\S{14,}/.test(b.title) ? 'long-word' : ''}">${esc(b.title)}</h2>
  ${b.author ? `<button class="author-link" data-author-open="${encodeURIComponent(b.author)}">${esc(b.author)}</button>` : ''}
  <div class="rating-line">${stars} <span>${b.rating ? Number(b.rating).toLocaleString('de-DE') + ' / 5' : 'Noch nicht bewertet'}</span></div>
  </div></div>
@@ -1542,6 +1547,14 @@ async function importJson(file) {
   }
 }
 function bindEvents() {
+  const more = $('#moreStatuses');
+  for (const button of $$('#moreStatuses ~ [data-filter]')) {
+    more.add(new Option(button.textContent, button.dataset.filter));
+  }
+  more.addEventListener('change', () => {
+    state.activeFilter = more.value;
+    renderLibrary();
+  });
   document.addEventListener('click', (e) => {
     const button = e.target.closest('[data-layout]');
     if (button) chooseLayout(button.dataset.layout);

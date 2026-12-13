@@ -3084,6 +3084,17 @@ body {
   max-height: 164px;
   flex: none;
 }
+.journal-intro > div {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+}
+.journal-intro h2.long-word {
+  font-size: clamp(1.125rem, 9.6cqi, 1.8rem);
+  line-height: 1.17;
+  hyphens: auto;
+}
 .journal-intro h2 {
   font-size: clamp(1.6rem, 7.9vw, 2.1rem);
   line-height: 1.1;
@@ -3341,16 +3352,30 @@ body {
     grid-column: 2;
   }
 }
+#moreStatuses {
+  display: none;
+}
 @media (max-width: 610px) {
-  #statusFilters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  #moreStatuses ~ button {
+    display: none;
   }
   #statusFilters .chip {
-    padding: 5px 1px;
-    min-height: 40px;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    padding: 5px 2px;
+    min-height: 44px;
+  }
+  #statusFilters #moreStatuses {
+    display: block;
+    appearance: auto;
+    width: auto;
+    min-width: 0;
+    field-sizing: content;
+    text-align: center;
+  }
+  .journal-intro {
+    gap: 14px;
+  }
+  .journal-cover {
+    width: min(23vw, 95px);
   }
 }
 @media (max-width: 380px) {

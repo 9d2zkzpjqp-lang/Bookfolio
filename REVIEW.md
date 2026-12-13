@@ -1,5 +1,9 @@
 # Bookfolio – Technischer Review
 
+## Mobile Bibliothek und Buchtitel · unveröffentlicht
+
+Die zweizeilige Leiste aus rc12 beanspruchte zu viel Höhe. tests/browser.cjs prüft die kompakte Auswahl und den Wechsel zurück zu „Alle“. Im Buch orientierte sich die Titelgröße am Fenster, obwohl das Cover einen Teil der Breite belegt. Bei langen Wörtern richtet sie sich jetzt nach der Textspalte. Sehr lange Einzelwörter können weiterhin umbrechen. Safari auf dem iPhone bleibt separat zu prüfen.
+
 ## Lesejournal Klassik · rc12
 
 tests/browser.cjs prüft in Chromium die Bibliothek, die Anzahl der Listeneinträge und Zitate, die Breite der Filterleiste, die Buchansicht und den Ansichtswechsel über „Darstellung“. Auf 390 px wird auch nach dem Neuladen die Listenansicht erwartet. Die Statusfilter stehen auf schmalen Geräten in zwei Zeilen, damit auch Wunschliste und abgebrochene Bücher sichtbar bleiben.

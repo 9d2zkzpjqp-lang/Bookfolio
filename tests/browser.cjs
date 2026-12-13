@@ -9,7 +9,7 @@ const output = process.env.SCREENSHOTS;
 const fixture = {
   format: 'meine-bibliothek-v06',
   books: ['A', 'B'].map((notes) => ({
-    title: 'James',
+    title: 'James in Selbstzeugnissen und Bilddokumenten',
     author: 'Percival Everett',
     notes,
     id: randomUUID(),
@@ -143,6 +143,21 @@ async function run() {
       await p.setViewportSize({ width, height });
       await shot(width + '-library');
       assert.ok(await p.locator('.filter-row-wrap').evaluate((el) => el.scrollWidth <= el.clientWidth));
+      const more = p.locator('#moreStatuses');
+      assert.equal(await more.isVisible(), width <= 610);
+      if (width <= 610) {
+        for (const status of ['unread', 'wishlist', 'abandoned']) {
+          await more.selectOption(status);
+          assert.equal(await p.locator('.book-card').count(), 0);
+          assert.ok(
+            await p
+              .locator('.filter-row-wrap')
+              .evaluate((el) => el.scrollWidth <= el.clientWidth && el.clientHeight <= 52),
+          );
+        }
+        await p.click('[data-filter=all]');
+        assert.equal(await more.inputValue(), '');
+      }
       await p.click('.library-header [data-layout=list]');
       assert.equal(await p.locator('.book-list .book-card').count(), 2);
       assert.match(await p.innerText('.book-list'), /1 Zitat/);
@@ -154,8 +169,21 @@ async function run() {
         assert.equal(await p.locator('.book-list .book-card').count(), 2);
         await p.click('[data-filter=all]');
       }
-      await p.locator('.book-card').first().click();
+      await p.click(`.book-card[data-book-id="${result.books[0].id}"]`);
       await shot(width + '-book');
+      await p.evaluate(() => document.fonts.ready);
+      assert.ok(
+        await p.locator('.journal-intro h2').evaluate((title) => {
+          const text = title.firstChild;
+          return ['Selbstzeugnissen', 'Bilddokumenten'].every((word) => {
+            const start = text.data.indexOf(word);
+            const range = document.createRange();
+            range.setStart(text, start);
+            range.setEnd(text, start + word.length);
+            return range.getClientRects().length === 1 && title.scrollWidth <= title.clientWidth;
+          });
+        }),
+      );
       const section = p.locator('.quote-summary');
       assert.equal(await section.locator('button').count(), 2);
       const [add, upload] = await section
@@ -182,7 +210,7 @@ async function run() {
       console.log(width, 'layout OK');
     }
     await p.setViewportSize({ width: 390, height: 844 });
-    await p.locator('.book-card').first().click();
+    await p.click(`.book-card[data-book-id="${result.books[0].id}"]`);
     await p.selectOption('#readingStatus', 'wishlist');
     await p.waitForFunction(
       () =>
@@ -201,7 +229,7 @@ async function run() {
     await p.waitForSelector('.quotes-toolbar');
     assert.equal((await snapshot()).quotes.length, 2);
     await p.keyboard.press('Escape');
-    await p.locator('.book-card').first().click();
+    await p.click(`.book-card[data-book-id="${result.books[0].id}"]`);
     const target = await p
       .locator('.quote-actions [data-quote-action=pick-file]')
       .getAttribute('data-quote-book');
@@ -213,7 +241,7 @@ async function run() {
     await importer.setFiles({
       name: 'James.md',
       mimeType: 'text/markdown',
-      buffer: Buffer.from('# James\n## Anmerkungen\n> Aus Yomu importiert'),
+      buffer: Buffer.from(`# ${fixture.books[1].title}\n## Anmerkungen\n> Aus Yomu importiert`),
     });
     assert.equal(await p.inputValue('#quoteImportBook'), target);
     await p.click('[data-quote-action=confirm-import]');
@@ -224,7 +252,7 @@ async function run() {
     assert.equal(imported.find((q) => q.body === 'Zitat B').book_id, fixture.books[1].id);
     console.log('Manual quote and Yomu import assigned to the selected edition OK');
     await p.keyboard.press('Escape');
-    await p.locator('.book-card').first().click();
+    await p.click(`.book-card[data-book-id="${result.books[0].id}"]`);
     await p.click('[data-action=book-menu-toggle]');
     await p.click('#bookMenu [data-action=edit-book]');
     await p.selectOption('#editBookForm [name=rating]', '3.5');
