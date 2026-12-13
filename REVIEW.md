@@ -1,6 +1,6 @@
 # Bookfolio – Technischer Review
 
-## Optionaler Lesefortschritt · unveröffentlicht
+## Optionaler Lesefortschritt · rc16
 
 Die Einstellung bleibt lokal im Browser. Nur eine bestätigte Seitenänderung am Buch nutzt die bestehende Speicherung und Synchronisation. Die Anzeige lässt sich ohne Änderung der Buchdaten deaktivieren. Bei unbekannter Seitenzahl entfällt der Regler.
 

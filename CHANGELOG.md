@@ -1,6 +1,6 @@
 # Bookfolio – Änderungsverlauf
 
-## Unveröffentlicht
+## V0.8.0-rc16 · 13. Dezember 2026
 
 - „Gerade lese ich“ steht einmal über den weißen Karten mit größeren Covern.
 - Der Lesefortschritt ist standardmäßig ausgeblendet. Unter „Mehr → Darstellung“ lässt er sich pro Gerät einschalten. Bei bekannter Seitenzahl zeigt die Bibliothek einen schmalen Balken, im Buch gibt es einen Regler und eine genaue Seiteneingabe.
