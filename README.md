@@ -1,40 +1,37 @@
-# Bookfolio · Version 0.7
+# Bookfolio
 
-Persönliche, coverzentrierte Bücher- und Lesestatistik-App (HTML/PWA) für iPhone, iPad und Mac. Mit Supabase-Synchronisation, Autorenübersicht und privatem Zitatimport aus Tolino/Notulator und Yomu.
+Persönliche Bibliothek als statische PWA für Bücher, Lesestatus, Bewertungen, Notizen und Zitate. Dieser Entwicklungsstand **V0.8.0-rc11-dev** basiert auf rc10. Er ist nicht veröffentlicht.
 
-## Neu in V0.7
+## Bedienung
 
-- Beim Hinzufügen über Titel-/Autorensuche oder manuelle Eingabe werden Kurzbeschreibung und fehlende Angaben **im Hintergrund** ergänzt, sofern ein plausibler Treffer bei Open Library bzw. Google Books gefunden wird.
-- In der **Buchdetailseite** erscheint der kurze **Kurzinhalt** (ausklappbar). Er ist getrennt von persönlichen Notizen und Zitaten. Wenn vorhanden, wird die Datenquelle angezeigt.
-- **Buch öffnen → `•••` → „Cover & Buchdaten ergänzen“** oder unten **„Buchdaten ergänzen“**: Vorschau prüfen, bei Bedarf ein anderes Cover auswählen, anschließend Änderungen ausdrücklich übernehmen. Vorhandene Angaben werden nicht überschrieben, außer wenn ein Cover aktiv ausgewählt wird.
-- Unter **Einstellungen → Buchdaten & Kurzinhalt → „Fehlende Buchdaten ergänzen“**: bis zu 12 Bücher pro Durchlauf auf fehlende Cover, Seiten, Erscheinungsjahr und Kurzbeschreibungen prüfen. Weitere Bücher folgen beim nächsten Durchlauf.
-- Kurzinhalt kann außerdem direkt über **Buch → Bearbeiten** verändert oder ergänzt werden.
+- Über **Neu** in Apple Books und Open Library suchen, die ISBN verwenden oder selbst einen Eintrag anlegen. Google Books ergänzt die Suche. Externe Dienste erhalten bibliografische Suchanfragen.
+- Im Buch den Lesestatus auswählen. Für die Jahresstatistik zählen abgeschlossene Bücher mit passendem Enddatum. Beim Statuswechsel bleibt ein früheres Enddatum erhalten.
+- Unter **Buchmenü → Cover & Buchdaten ergänzen** den Vorschlag prüfen. Die Sammelsuche bearbeitet bis zu zwölf Bücher. Eine fehlende ISBN wird dabei nicht geraten.
+- Zitate direkt am Buch eingeben oder über Yomu-Markdown und deutschsprachige Notulator-TXT-Einzelausgaben importieren.
+- Unter **Einstellungen → Vollständiges Backup** Bücher und Zitate als JSON sichern. Dateien enthalten private Texte im Klartext. Cover sind als Verweise enthalten. Der reine Bücherexport enthält keine Zitate.
 
-**Wichtig:** Die Suche kann fehlende Informationen nicht für jedes Buch finden. Beim automatischen Sammelimport wird eine fehlende ISBN nicht aufgrund irgendeiner Auflage geraten; du kannst die passende ISBN bei Einzelbearbeitung selbst prüfen. Bewertungen, Lesefortschritt/-status, Lesedaten, Genre/Tags, eigene Notizen und Zitate werden von der Metadaten-Suche **niemals überschrieben**.
+## Daten und Wiederherstellung
 
-## Supabase – erledigt
+Die Wiederherstellung ergänzt fehlende IDs. Sie ersetzt keinen bestehenden Datensatz. Für eine exakte Wiederherstellung einen leeren, isolierten Bestand verwenden. Der normale Bücherimport prüft zusätzlich bibliografische Ähnlichkeit. Vor einer Umstellung eine vollständige Sicherung aus der bisherigen Version herunterladen und getrennt aufbewahren.
 
-Das bestehende Projekt `qqovvzqfftxwjhybzbzg` wurde **bereits** um drei neue Textfelder in `public.books` erweitert: `description`, `description_source`, `description_source_url`. Die DDL steht zusätzlich zur Dokumentation in `metadata-migration.sql`. RLS und bisherige Policies bestehen unverändert weiter. Der Browser enthält ausschließlich den Supabase-Publishable-Key (keinen Secret-Key). Du musst im Supabase-Dashboard **kein SQL mehr ausführen**.
+Supabase ist für angemeldete Konten maßgeblich. Eine bestätigte Kopie von Büchern und Zitaten liegt pro Benutzer im Browserspeicher. Bei nicht bestätigten Buchänderungen unter **Einstellungen → Synchronisation** den Entwurf sichern, abgleichen oder bewusst verwerfen. Ein Konflikt zeigt die unterschiedlichen Feldwerte. Zitate und Löschungen benötigen bei Cloud-Nutzung eine Verbindung. Auf gemeinsam genutzten Geräten nach Gebrauch abmelden. Die lokale Ablage ist nicht verschlüsselt.
 
-## Veröffentlichung auf GitHub Pages
+Vorhandene unzugeordnete Daten bleiben in ihren bisherigen Speicherplätzen. Eindeutig zugeordnete Altbestände können als Rettungskopie erscheinen. Browserdaten erst nach gesicherter Wiederherstellung löschen.
 
-Die Dateien aus diesem Verzeichnis in dein bestehendes GitHub-Repository hochladen (bestehende Dateien gleichen Namens ersetzen, neue Datei `metadata.js` ergänzen). Nicht den ZIP-Ordner als Unterordner hochladen: `index.html` und `metadata.js` müssen im **Root** liegen.
+## Entwicklung und Prüfung
 
-Repository: https://github.com/9d2zkzpjqp-lang/Bookfolio
-App: https://9d2zkzpjqp-lang.github.io/Bookfolio/
+Die App läuft direkt über HTTPS oder localhost ohne Build. Die mitgelieferte config.js verweist auf den realen Dienst. Für eine manuelle Testkopie in einem getrennten Verzeichnis und Browserprofil die Konfiguration durch `window.BOOKSHELF_CONFIG = {useDemoData:true, previewMode:true};` ersetzen. Die automatisierten Tests ersetzen sie selbst.
 
-Nach dem GitHub-Pages-Deploy die App neu laden. Bei alten PWA-Ansichten kann ein zweiter Reload bzw. Neustart der installierten App nötig sein, weil ein Service Worker noch die vorige Version im Cache hat. Die neue Cache-Version ist `bookfolio-v07`.
+Mit Node 24 im Projektverzeichnis ausführen.
 
-Die private Book-Tracker-/Zitate-Importdatei **nicht in das öffentliche Repository hochladen**. Die sieben bereits in Supabase gespeicherten Bücher bleiben unberührt; erst nach Betätigen des Ergänzen-Buttons werden die fehlenden Angaben gespeichert.
+```sh
+npm ci
+npx playwright install chromium
+npm run check
+```
 
-## Zitate (weiterhin wie in V0.6)
+Alternativ verweist die Umgebungsvariable CHROMIUM auf eine vorhandene Chromium-Datei. Einzelprüfungen sind npm test, npm run test:db und npm run test:browser. SCREENSHOTS kann beim Browserlauf ein Ausgabeziel außerhalb des Projekts angeben.
 
-- Buch öffnen → Markierungen & Zitate → `+` oder Einstellungen → Markierungen importieren.
-- Tolino: von Notulator je Buch ausgegebene TXT-Datei; Yomu: Markdown-Datei (`.md`).
-- Kapitel, Quelle und ggf. Yomu-Links werden erhalten; wiederholte Importe erzeugen keine Duplikate.
-- Unter **Einstellungen → Vollständiges Backup** Bücher **und** Zitate exportieren/importieren.
-- Das komplette Backup bleibt mit früheren V0.6-Sicherungen kompatibel; es enthält nun zusätzlich die Kurzinhalt-Felder pro Buch.
+Die Datenbanktests laden schema.sql, quotes-migration.sql und metadata-migration.sql in flüchtiges PostgreSQL mit simulierter Authentifizierung. Der Entwicklungsstand benötigt keine neue SQL-Migration. Historische Update-Anleitungen gelten nur für die dort genannten Versionen.
 
-## Installation der PWA
-
-GitHub-Pages-Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Für die Synchronisation mit Supabase mit derselben E-Mail-Adresse auf jedem Gerät anmelden.
+Weitere Hinweise enthalten ROADMAP.md, REVIEW.md, CHANGELOG.md und AGENTS.md.

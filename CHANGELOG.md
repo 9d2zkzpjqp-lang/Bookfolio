@@ -1,0 +1,15 @@
+# Bookfolio – Änderungsverlauf
+
+## Unveröffentlicht · V0.8.0-rc11-dev
+
+- Kontogetrennte lokale Kopien und Rettungsdaten, Abmeldung auf dem aktuellen Gerät, vollständiger seitenweiser Abruf und Erkennung unvollständiger Antworten.
+- Feldweise Buchänderungen mit Versionsprüfung, lokale IndexedDB-Entwürfe und manueller Konfliktabgleich.
+- Getrennte Ausgaben bei der Wiederherstellung, stabile Zuordnung alter IDs, Rücknahme fehlgeschlagener lokaler Schreibvorgänge.
+- Alle fünf Lesestatus auswählbar, gemeinsame Jahresregel, halbe Sterne und direkter Einstieg für das erste Zitat.
+- Präziserer Autorenabgleich, ISBN-10 mit X, Katalogrückfall nach Relevanzprüfung, längere Beschreibungen und Erkennung ausgewählter deutscher Pressestimmen.
+- Einheitliche Ersatzcover, zugänglichere Dialoge, aufklappbare Einstellungen, mobile Neu-Aktion und zweispaltige Buchdetails auf großen Bildschirmen.
+- Fachmodule, formatierter Quellcode, Node-, Browser- und Datenbanktests. Das Backup-Format meine-bibliothek-v06 bleibt lesbar.
+
+## V0.8.0-rc10 · 28. Oktober 2026
+
+Ausgangsstand 777d636. Enthielt bereits die Bibliothek, Supabase-Anmeldung, Metadatensuche, Zitatimport, Statistiken und PWA-Unterstützung. Die älteren Upload-Commits erlauben keine sichere Zuordnung sämtlicher Einzeländerungen.

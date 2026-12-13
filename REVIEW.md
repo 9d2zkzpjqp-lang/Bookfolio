@@ -1,0 +1,25 @@
+# Bookfolio – Technischer Review
+
+Basis 777d636 vom 28. Oktober 2026. Überprüfung des lokalen Entwicklungsstands am 12. und 13. Dezember 2026. Die Angaben beziehen sich auf den Quellcode und isolierte Tests.
+
+| Befund | Priorität | Stand und Nachweis |
+|---|---|---|
+| BF-001 Sichtbarkeit nach Abmeldung | P0 | clearSession in app.js entfernt die Darstellung. tests/browser.cjs prüft Abmeldung, fremde Altbestände und ein zweites Konto. |
+| BF-002 Gleichnamige Ausgaben | P0 | planBackup in backup.js ordnet anhand der ID zu. Tests für getrennte Notizen, Zitate, Wiederholung und Teilimport. |
+| BF-003 Unvollständige Abrufe | P0 | readAll und loadLibrary in data.js prüfen Anzahl, Besitzer, doppelte IDs und Zitatbezüge. HTTP-Seiten sind keine gemeinsame Datenbanktransaktion. |
+| BF-004 Gleichzeitige Änderungen | P1 | writeBook verwendet updated_at. Zwei simulierte Geräte testen unabhängige Änderungen, Konflikt und Löschung. |
+| BF-005 Statistik und Status | P1 | completedIn in books.js wird von Bibliothek und Statistik genutzt. Browserfall Gelesen zu Wunschliste. |
+| BF-006 Speichermangel | P0 | Browser simuliert abgelehnten Schreibzugriff bei manueller Anlage. Bei bestätigten Serveränderungen bleibt der Server maßgeblich. |
+| BF-007 Buchdaten und Beschreibungen | P1 | tests/core.test.mjs prüft Autoren, X-Prüfzeichen, Google-Rückfall, Quelllinks und Pressetexte. Live-Qualität offen. |
+| BF-008 Dialoge und Bewertung | P1 | Chromium mit 390 × 844, 820 × 1180 und 1440 × 900. Escape, halbe Bewertung und direkte Zitateingabe geprüft. |
+| BF-009 Zugriffsschutz | P0 | tests/database.cjs prüft die SQL-Dateien mit PGlite, zwei Rollen für Benutzerzugriff und einer nachgebildeten auth.uid(). Produktive Richtlinien unbekannt. |
+
+## Grenzen
+
+Die lokale Kontotrennung schützt innerhalb der Oberfläche. Sie verschlüsselt den Browserbestand nicht. Eindeutig zugeordnete ältere Daten werden vorsichtig behandelt. Nicht zuordenbare Daten bleiben unberührt. Bei älteren Sicherungen ohne UUID erfolgt die Zuordnung deterministisch.
+
+Der Service-Worker-Test prüft das Entfernen eines simulierten alten Caches und den Offline-Neustart im lokalen Modus. Er belegt keinen vollständigen Offline-Start mit Supabase. Katalogzugriffe im Browser sind gesperrt. Die Ansichten verwenden synthetische Bücher und Ersatzcover. Reale Apple-Geräte, VoiceOver, echte Cloud-Anmeldungen und eine installierte Vorgängerversion bleiben offene Freigabeprüfungen.
+
+## Rückweg
+
+Keine Datenbankmigration. Vor einem späteren Rollout den bisherigen Stand und ein vollständiges Backup sichern. Bei Rückkehr zu rc10 die getrennten Entwürfe vorher exportieren. Die frühere Version kann diese Entwürfe und die neuen Speicherplätze nicht lesen. Private Daten in der alten Version nach Abmeldung besonders beachten.

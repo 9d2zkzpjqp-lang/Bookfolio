@@ -1,208 +1,522 @@
 <!doctype html>
 <html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f0e8" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Bookfolio" />
-  <title>Bookfolio – Meine Bibliothek</title>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=0.8.0-rc10" />
-</head>
-<body>
-  <div id="app" class="app-shell">
-    <main class="main-content">
-      <section id="libraryView" class="view active" aria-label="Bibliothek">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">Persönliche Leseliste</p>
-            <h1>Meine Bibliothek</h1>
-            <p id="libraryMeta" class="muted">–</p>
-          </div>
-          <div class="top-actions">
-            <button class="icon-button" data-action="open-global-search" aria-label="Suchen" title="Suchen">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
-            </button>
-            <button class="icon-button" data-action="open-stats" aria-label="Statistiken" title="Statistiken">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8"></path></svg>
-            </button>
-            <button class="icon-button primary-soft" data-action="open-add" aria-label="Buch hinzufügen" title="Buch hinzufügen">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            </button>
-          </div>
-        </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f0e8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Bookfolio" />
+    <title>Bookfolio – Meine Bibliothek</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=0.8.0-rc11-dev" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <main class="main-content">
+        <section id="libraryView" class="view active" aria-label="Bibliothek">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">Persönliche Leseliste</p>
+              <h1>Meine Bibliothek</h1>
+              <p id="libraryMeta" class="muted">–</p>
+            </div>
+            <div class="top-actions">
+              <button class="icon-button" data-action="open-global-search" aria-label="Suchen" title="Suchen">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5"></circle>
+                  <path d="m16 16 4.2 4.2"></path>
+                </svg>
+              </button>
+              <button
+                class="icon-button"
+                data-action="open-stats"
+                aria-label="Statistiken"
+                title="Statistiken"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8"></path></svg>
+              </button>
+              <button
+                class="icon-button primary-soft"
+                data-action="open-add"
+                aria-label="Buch hinzufügen"
+                title="Buch hinzufügen"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+            </div>
+          </header>
 
-        <section id="currentReadingSection" class="current-reading-section" aria-labelledby="currentHeading">
-          <div class="section-heading-row">
-            <div><p class="eyebrow">Aktuell</p><h2 id="currentHeading">Gerade lese ich</h2></div>
-          </div>
-          <div id="currentReadingCards" class="current-reading-cards"></div>
-        </section>
+          <section
+            id="currentReadingSection"
+            class="current-reading-section"
+            aria-labelledby="currentHeading"
+          >
+            <div class="section-heading-row">
+              <div>
+                <p class="eyebrow">Aktuell</p>
+                <h2 id="currentHeading">Gerade lese ich</h2>
+              </div>
+            </div>
+            <div id="currentReadingCards" class="current-reading-cards"></div>
+          </section>
 
-        <div class="filter-row-wrap">
-          <div id="statusFilters" class="filter-row" role="tablist" aria-label="Bibliotheksfilter">
-            <button class="chip active" data-filter="all">Alle</button>
-            <button class="chip" data-filter="reading">Lese ich</button>
-            <button class="chip" data-filter="finished">Gelesen</button>
-            <button class="chip" data-filter="unread">Ungelesen</button>
-            <button class="chip" data-filter="wishlist">Wunschliste</button>
+          <div class="filter-row-wrap">
+            <div id="statusFilters" class="filter-row" role="tablist" aria-label="Bibliotheksfilter">
+              <button class="chip active" data-filter="all">Alle</button>
+              <button class="chip" data-filter="reading">Lese ich</button>
+              <button class="chip" data-filter="finished">Gelesen</button>
+              <button class="chip" data-filter="unread">Ungelesen</button>
+              <button class="chip" data-filter="wishlist">Wunschliste</button
+              ><button class="chip" data-filter="abandoned">Abgebrochen</button>
+            </div>
           </div>
-        </div>
 
-        <div id="activeAuthorBar" class="active-author-bar hidden"></div>
-        <section class="library-section" aria-label="Bücher">
-          <div id="bookGrid" class="book-grid"></div>
-          <div id="emptyState" class="empty-state hidden">
-            <div class="empty-icon">⌁</div>
-            <h3>Hier ist noch Platz.</h3>
-            <p>Füge dein erstes Buch hinzu oder ändere den Filter.</p>
-            <button class="small-button" data-action="open-add">Buch hinzufügen</button>
-          </div>
-        </section>
-      </section>
-
-      <section id="statsView" class="view" aria-label="Statistiken">
-        <header class="topbar compact">
-          <div><p class="eyebrow">Lesestatistik</p><h1>Statistiken</h1></div>
-          <div class="year-picker" aria-label="Jahr wählen">
-            <button class="icon-button tiny" data-action="stats-prev-year" aria-label="Vorheriges Jahr">‹</button>
-            <strong id="statsYear">2026</strong>
-            <button class="icon-button tiny" data-action="stats-next-year" aria-label="Nächstes Jahr">›</button>
-          </div>
-        </header>
-        <div id="statsKpis" class="kpi-grid"></div>
-        <section class="stats-card">
-          <div class="section-heading-row"><div><p class="eyebrow">Rhythmus</p><h2>Gelesene Bücher pro Monat</h2></div></div>
-          <div id="monthlyChart" class="bar-chart" aria-label="Monatsdiagramm"></div>
-        </section>
-        <div class="stats-two-col">
-          <section class="stats-card">
-            <div class="section-heading-row"><div><p class="eyebrow">Schwerpunkte</p><h2>Häufige Schlagwörter</h2></div></div>
-            <div class="genre-panel">
-              <div id="genreDonut" class="donut" aria-hidden="true"><div class="donut-hole"><strong id="genreTotal">0</strong><span>Bücher</span></div></div>
-              <div id="genreLegend" class="genre-legend"></div>
+          <div id="activeAuthorBar" class="active-author-bar hidden"></div>
+          <section class="library-section" aria-label="Bücher">
+            <div id="bookGrid" class="book-grid"></div>
+            <div id="emptyState" class="empty-state hidden">
+              <div class="empty-icon">⌁</div>
+              <h3>Hier ist noch Platz.</h3>
+              <p>Füge dein erstes Buch hinzu oder ändere den Filter.</p>
+              <button class="small-button" data-action="open-add">Buch hinzufügen</button>
             </div>
           </section>
-          <section class="stats-card">
-            <div class="section-heading-row"><div><p class="eyebrow">Bewertungen</p><h2>Deine Wertungen</h2></div></div>
-            <div id="ratingDistribution" class="rating-distribution"></div>
-          </section>
-        </div>
-        <section class="stats-card highlights-card">
-          <div class="section-heading-row"><div><p class="eyebrow">Jahresrückblick</p><h2>Lieblingsbücher</h2></div></div>
-          <div id="favouriteBooks" class="favourite-row"></div>
-          <div class="insights-grid" id="insightsGrid"></div>
         </section>
-      </section>
-    </main>
 
-    <nav class="bottom-nav" aria-label="Hauptnavigation">
-      <button class="nav-item active" data-nav="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5c2.8-.8 5-.4 7.5 1v12c-2.5-1.4-4.7-1.8-7.5-1V5.5ZM19.5 5.5c-2.8-.8-5-.4-7.5 1v12c2.5-1.4 4.7-1.8 7.5-1V5.5Z"></path></svg><span>Bibliothek</span></button>
-      <button class="nav-item" data-nav="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8"></path></svg><span>Statistiken</span></button>
-      <button class="nav-item" data-action="open-global-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg><span>Suche</span></button>
-      <button class="nav-item" data-action="open-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path><path d="M19 12a7 7 0 0 0-.1-1.1l2-1.5-2-3.4-2.4 1a7.4 7.4 0 0 0-1.9-1.1L14.3 3h-4.1l-.4 2.9A7.4 7.4 0 0 0 8 7L5.6 6 3.5 9.4l2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .7.1 1.1l-2 1.5 2 3.4 2.4-1a7.4 7.4 0 0 0 1.9 1.1l.4 2.9h4.1l.4-2.9a7.4 7.4 0 0 0 1.9-1.1l2.4 1 2-3.4-2-1.5c.1-.4.1-.7.1-1.1Z"></path></svg><span>Einstellungen</span></button>
-    </nav>
-  </div>
-
-  <div id="scrim" class="scrim hidden" data-action="close-overlays"></div>
-  <section id="detailSheet" class="sheet detail-sheet" aria-hidden="true"><div class="sheet-handle"></div><div id="detailContent"></div></section>
-
-  <section id="addSheet" class="sheet" aria-hidden="true">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header"><div><p class="eyebrow">Schnell hinzufügen</p><h2>Neues Buch</h2></div><button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button></div>
-    <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg><input id="bookSearchInput" type="search" autocomplete="off" placeholder="Titel oder Autor …" /><button id="clearBookSearch" class="clear-button" aria-label="Suche leeren">×</button></div>
-    <div class="segmented-control"><button class="segment active" data-add-mode="search">Suche</button><button class="segment" data-add-mode="isbn">ISBN</button><button class="segment" data-add-mode="manual">Manuell</button></div>
-    <div id="addSearchPanel" class="add-panel active"><p class="hint">Suche nach Titel oder Autor. Bookfolio zeigt Cover und Kurzinhalt vor dem Hinzufügen.</p><div id="searchResults" class="search-results"></div></div>
-    <div id="addIsbnPanel" class="add-panel"><div class="manual-form compact-form"><label>ISBN<input id="isbnInput" inputmode="numeric" placeholder="978…" /></label><button class="primary-button" data-action="lookup-isbn">ISBN suchen</button></div></div>
-    <div id="addManualPanel" class="add-panel"><form id="manualAddForm" class="manual-form"><label>Titel<input name="title" required /></label><label>Autor<input name="author" /></label><label>ISBN der eigenen Ausgabe (optional)<input name="isbn" type="text" inputmode="numeric" placeholder="978…" /></label><div class="form-grid-two"><label>Seiten<input name="pages" type="number" min="0" /></label><label>Erscheinungsjahr<input name="published_year" type="number" min="0" max="2100" /></label></div><label>Cover-URL<input name="cover_url" type="url" placeholder="https://…" /></label><button class="primary-button" type="submit">Zur Bibliothek hinzufügen</button></form></div>
-  </section>
-
-  <section id="searchSheet" class="sheet" aria-hidden="true">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header"><div><p class="eyebrow">In deiner Bibliothek</p><h2>Suchen & filtern</h2></div><button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button></div>
-    <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg><input id="globalSearchInput" type="search" placeholder="Titel, Autor oder Schlagwort …" /></div>
-    <div class="filter-groups"><div class="filter-group"><h3>Status</h3><div id="overlayStatusFilters" class="filter-row wrap"></div></div><div class="filter-group"><h3>Autorinnen & Autoren</h3><div class="author-filter-controls"><select id="authorSelect" class="select-field" aria-label="Autor filtern"><option value="all">Alle Autoren</option></select><button class="small-button author-overview-button" data-action="open-authors">Übersicht</button></div></div><div class="filter-group"><h3>Format</h3><div id="formatFilters" class="filter-row wrap"></div></div><div class="filter-group"><h3>Sortieren</h3><select id="sortSelect" class="select-field"><option value="recent">Zuletzt hinzugefügt</option><option value="title">Titel A–Z</option><option value="author">Autor A–Z</option><option value="rating">Bewertung</option><option value="finished">Zuletzt gelesen</option></select></div></div>
-    <button class="primary-button sticky-apply" data-action="apply-search">Anwenden</button>
-  </section>
-
-  <section id="authorsSheet" class="sheet" aria-hidden="true">
-    <div class="sheet-handle"></div>
-    <div id="authorsContent"></div>
-  </section>
-
-  <section id="metadataSheet" class="sheet metadata-sheet" aria-hidden="true"><div class="sheet-handle"></div><div id="metadataContent"></div></section>
-  <section id="quotesSheet" class="sheet quotes-sheet" aria-hidden="true"><div class="sheet-handle"></div><div id="quotesContent"></div></section>
-  <section id="quotesImportSheet" class="sheet quotes-sheet" aria-hidden="true"><div class="sheet-handle"></div><div id="quotesImportContent"></div></section>
-  <input type="file" id="quotesFile" accept=".txt,.md,text/plain,text/markdown" hidden>
-  <input type="file" id="completeBackupFile" accept=".json,application/json" hidden>
-  <section id="settingsSheet" class="sheet" aria-hidden="true">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header"><div><p class="eyebrow">Synchronisation & Daten</p><h2>Einstellungen</h2></div><button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button></div>
-    <div id="syncStatusCard" class="settings-card"></div>
-    <div class="settings-card" id="authSettingsCard">
-      <h3>Anmeldung</h3>
-      <div id="authControls">
-        <p class="muted small">Melde dich auf iPhone, iPad und Mac direkt mit deinem bestehenden Bookfolio-Konto an – ohne E-Mail-Link.</p>
-        <form id="passwordLoginForm" class="auth-password-form">
-          <label class="auth-field-label" for="passwordLoginEmail">E-Mail-Adresse</label>
-          <input id="passwordLoginEmail" type="email" name="username" autocomplete="username" placeholder="deine@email.de" required />
-          <label class="auth-field-label" for="passwordLoginPassword">Passwort</label>
-          <input id="passwordLoginPassword" type="password" name="password" autocomplete="current-password" placeholder="Dein Bookfolio-Passwort" required />
-          <button type="submit" class="primary-button auth-password-submit">Mit Passwort anmelden</button>
-        </form>
-        <p id="passwordLoginFeedback" class="muted small auth-feedback" role="status" aria-live="polite"></p>
-        <p class="muted small auth-first-time-hint">Noch kein Passwort festgelegt? Öffne Bookfolio in dem Browser, in dem du bereits angemeldet bist, und lege es dort unter Einstellungen fest. <strong>Kein neues Konto erstellen.</strong></p>
-        <details class="auth-link-details auth-alternatives" id="authAlternativeDetails">
-          <summary>Andere Anmeldewege (E-Mail-Link oder Code)</summary>
-          <p class="muted small">Nur erforderlich, wenn du dein Passwort noch nicht einrichten konntest. Magic Links werden aus Mail meist in Safari statt in der Home-Bildschirm-App geöffnet.</p>
-          <form id="authForm" class="auth-email-form">
-            <label class="auth-field-label" for="authEmail">E-Mail-Adresse</label>
-            <div class="inline-auth"><input id="authEmail" type="email" placeholder="deine@email.de" autocomplete="email" required /><button class="small-button" type="submit">E-Mail senden</button></div>
-          </form>
-          <div id="authVerifySection" class="auth-verify-section">
-            <form id="authOtpForm" class="auth-code-form">
-              <label class="auth-field-label" for="authOtpCode">Anmeldecode aus der E-Mail</label>
-              <div class="inline-auth"><input id="authOtpCode" type="text" inputmode="numeric" pattern="[0-9]{6,8}" minlength="6" maxlength="8" autocomplete="one-time-code" placeholder="6-stelliger Code" required /><button class="small-button" type="submit">Anmelden</button></div>
-            </form>
-            <p class="muted small auth-hint">Bei der Supabase-Standard-E-Mail wird ein Link statt eines Zahlencodes versendet.</p>
-            <details class="auth-link-details" id="authLinkDetails">
-              <summary>Stattdessen Magic Link einfügen</summary>
-              <p class="muted small">Den Link aus Mail lange gedrückt halten und kopieren, ohne ihn zu öffnen.</p>
-              <form id="authLinkForm" class="auth-link-form">
-                <textarea id="authLinkInput" rows="2" placeholder="https://…supabase.co/auth/v1/verify?…" spellcheck="false" autocapitalize="off" autocomplete="off" required></textarea>
-                <button class="small-button" type="submit">Kopierten Link einlösen</button>
-              </form>
-            </details>
-            <p id="authFeedback" class="muted small auth-feedback" role="status" aria-live="polite"></p>
+        <section id="statsView" class="view" aria-label="Statistiken">
+          <header class="topbar compact">
+            <div>
+              <p class="eyebrow">Lesestatistik</p>
+              <h1>Statistiken</h1>
+            </div>
+            <div class="year-picker" aria-label="Jahr wählen">
+              <button class="icon-button tiny" data-action="stats-prev-year" aria-label="Vorheriges Jahr">
+                ‹
+              </button>
+              <strong id="statsYear">2026</strong>
+              <button class="icon-button tiny" data-action="stats-next-year" aria-label="Nächstes Jahr">
+                ›
+              </button>
+            </div>
+          </header>
+          <div id="statsKpis" class="kpi-grid"></div>
+          <section class="stats-card">
+            <div class="section-heading-row">
+              <div>
+                <p class="eyebrow">Rhythmus</p>
+                <h2>Gelesene Bücher pro Monat</h2>
+              </div>
+            </div>
+            <div id="monthlyChart" class="bar-chart" aria-label="Monatsdiagramm"></div>
+          </section>
+          <div class="stats-two-col">
+            <section class="stats-card">
+              <div class="section-heading-row">
+                <div>
+                  <p class="eyebrow">Schwerpunkte</p>
+                  <h2>Häufige Schlagwörter</h2>
+                </div>
+              </div>
+              <div class="genre-panel">
+                <div id="genreDonut" class="donut" aria-hidden="true">
+                  <div class="donut-hole"><strong id="genreTotal">0</strong><span>Bücher</span></div>
+                </div>
+                <div id="genreLegend" class="genre-legend"></div>
+              </div>
+            </section>
+            <section class="stats-card">
+              <div class="section-heading-row">
+                <div>
+                  <p class="eyebrow">Bewertungen</p>
+                  <h2>Deine Wertungen</h2>
+                </div>
+              </div>
+              <div id="ratingDistribution" class="rating-distribution"></div>
+            </section>
           </div>
-        </details>
-      </div>
-      <div id="passwordChangeSection" class="hidden">
-        <p class="muted small">Du bist angemeldet. Lege hier ein Passwort für <strong>dieses bestehende Konto</strong> fest. Danach funktioniert die Anmeldung auf dem Home-Bildschirm ganz ohne E-Mail.</p>
-        <form id="passwordChangeForm" class="auth-password-form">
-          <label class="auth-field-label" for="passwordNew">Neues Passwort</label>
-          <input id="passwordNew" type="password" name="new-password" autocomplete="new-password" minlength="12" placeholder="Mindestens 12 Zeichen" required />
-          <label class="auth-field-label" for="passwordConfirm">Passwort bestätigen</label>
-          <input id="passwordConfirm" type="password" name="confirm-password" autocomplete="new-password" minlength="12" placeholder="Passwort wiederholen" required />
-          <button class="small-button" type="submit">Passwort festlegen / ändern</button>
-        </form>
-        <p id="passwordChangeFeedback" class="muted small auth-feedback" role="status" aria-live="polite"></p>
-      </div>
-      <button id="signOutButton" class="text-button hidden" data-action="sign-out">Abmelden</button>
-    </div>
-    <div class="settings-card"><h3>Daten sichern & übernehmen</h3><p class="muted small">Der JSON-Import ergänzt deine Bibliothek, ohne vorhandene Bücher zu ersetzen. ISBN und Titel/Autor werden auf Dubletten geprüft. Bei bestehender Anmeldung werden neue Bücher zu Supabase übertragen.</p><div class="settings-actions"><button class="small-button" data-action="export-json">JSON exportieren</button><label class="small-button file-label">Bücher importieren<input id="importFile" type="file" accept=".json,application/json" hidden /></label></div></div>
-    <div class="settings-card"><h3>Buchdaten & Kurzinhalt</h3><p class="muted small">Fehlende Cover und Kurzbeschreibungen zuerst bei Apple Books suchen. Open Library ergänzt weitere Buchdaten; Google Books ist nur eine zusätzliche Rückfallquelle. Abruffehler werden angezeigt. Deine persönlichen Angaben bleiben unverändert. Pro Durchlauf werden höchstens 12 Bücher geprüft.</p><div class="settings-actions"><button class="small-button" data-meta-action="bulk">Fehlende Buchdaten ergänzen</button></div><p id="metadataBatchStatus" class="muted small metadata-progress" role="status" aria-live="polite"></p></div>
-    <div class="settings-card"><h3>Markierungen & Zitate</h3><p class="muted small">Tolino-/Notulator-TXT oder Markdown aus Yomu importieren. Kapitel und Quellen bleiben erhalten. Wiederholte Importe legen keine doppelten Zitate an.</p><div class="settings-actions"><button class="small-button" data-quote-action="pick-file">Markierungen importieren</button></div></div>
-    <div class="settings-card"><h3>Vollständiges Backup</h3><p class="muted small">Sichert Bücher <strong>und</strong> alle Zitate gemeinsam. Ein Import <strong>ergänzt nur fehlende Einträge</strong>, überschreibt aber keine vorhandenen Daten und setzt die Bibliothek nicht auf einen früheren Stand zurück.</p><div class="settings-actions"><button class="small-button" data-quote-action="export-full">Komplett sichern</button><label class="small-button file-label">Backup ergänzen<input type="file" accept=".json" id="backupProxyFile" hidden></label></div></div>
-    <div class="settings-card"><h3>Über diese Version</h3><p class="muted small">V0.8.0-rc10 · Werbe- und Pressestimmen vor dem eigentlichen Kurzinhalt bei eindeutiger Erkennung einklappbar. Neuer Bereich Rezensionen mit Perlentaucher-Links. HTML-Zeichencodierung und Absätze in Kurzbeschreibungen korrigiert. Apple Books für Cover und Kurzinhalt ergänzt. Buchauswahl mit Vorschau, Open Library als Ergänzung und Google Books als Rückfallquelle. Synchronisation und Backups unverändert. <span id="runtimeBuild">Programmcode wird geladen …</span></p></div>
-  </section>
+          <section class="stats-card highlights-card">
+            <div class="section-heading-row">
+              <div>
+                <p class="eyebrow">Jahresrückblick</p>
+                <h2>Lieblingsbücher</h2>
+              </div>
+            </div>
+            <div id="favouriteBooks" class="favourite-row"></div>
+            <div class="insights-grid" id="insightsGrid"></div>
+          </section>
+        </section>
+      </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="config.js?v=0.8.0-rc10"></script>
-  <script src="quote-parser.js?v=0.8.0-rc10"></script>
-  <script type="module" src="app.js?v=0.8.0-rc10"></script>
-</body>
+      <nav class="bottom-nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-nav="library">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4.5 5.5c2.8-.8 5-.4 7.5 1v12c-2.5-1.4-4.7-1.8-7.5-1V5.5ZM19.5 5.5c-2.8-.8-5-.4-7.5 1v12c2.5-1.4 4.7-1.8 7.5-1V5.5Z"
+            ></path></svg
+          ><span>Bibliothek</span>
+        </button>
+        <button class="nav-item" data-nav="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8"></path></svg
+          ><span>Statistiken</span>
+        </button>
+        <button class="nav-item nav-new" data-action="open-add"><span aria-hidden="true">＋</span>Neu</button>
+        <button class="nav-item" data-action="open-global-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4.2 4.2"></path></svg
+          ><span>Suche</span>
+        </button>
+        <button class="nav-item" data-action="open-settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path>
+            <path
+              d="M19 12a7 7 0 0 0-.1-1.1l2-1.5-2-3.4-2.4 1a7.4 7.4 0 0 0-1.9-1.1L14.3 3h-4.1l-.4 2.9A7.4 7.4 0 0 0 8 7L5.6 6 3.5 9.4l2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .7.1 1.1l-2 1.5 2 3.4 2.4-1a7.4 7.4 0 0 0 1.9 1.1l.4 2.9h4.1l.4-2.9a7.4 7.4 0 0 0 1.9-1.1l2.4 1 2-3.4-2-1.5c.1-.4.1-.7.1-1.1Z"
+            ></path></svg
+          ><span>Einstellungen</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="scrim" class="scrim hidden" data-action="close-overlays"></div>
+    <section id="detailSheet" class="sheet detail-sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div id="detailContent"></div>
+    </section>
+
+    <section id="addSheet" class="sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="eyebrow">Schnell hinzufügen</p>
+          <h2>Neues Buch</h2>
+        </div>
+        <button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button>
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2"></path></svg
+        ><input
+          id="bookSearchInput"
+          type="search"
+          autocomplete="off"
+          placeholder="Titel oder Autor …"
+        /><button id="clearBookSearch" class="clear-button" aria-label="Suche leeren">×</button>
+      </div>
+      <div class="segmented-control">
+        <button class="segment active" data-add-mode="search">Suche</button
+        ><button class="segment" data-add-mode="isbn">ISBN</button
+        ><button class="segment" data-add-mode="manual">Manuell</button>
+      </div>
+      <div id="addSearchPanel" class="add-panel active">
+        <p class="hint">
+          Suche nach Titel oder Autor. Bookfolio zeigt Cover und Kurzinhalt vor dem Hinzufügen.
+        </p>
+        <div id="searchResults" class="search-results"></div>
+      </div>
+      <div id="addIsbnPanel" class="add-panel">
+        <div class="manual-form compact-form">
+          <label>ISBN<input id="isbnInput" inputmode="numeric" placeholder="978…" /></label
+          ><button class="primary-button" data-action="lookup-isbn">ISBN suchen</button>
+        </div>
+      </div>
+      <div id="addManualPanel" class="add-panel">
+        <form id="manualAddForm" class="manual-form">
+          <label>Titel<input name="title" required /></label><label>Autor<input name="author" /></label
+          ><label
+            >ISBN der eigenen Ausgabe (optional)<input
+              name="isbn"
+              type="text"
+              inputmode="numeric"
+              placeholder="978…"
+          /></label>
+          <div class="form-grid-two">
+            <label>Seiten<input name="pages" type="number" min="0" /></label
+            ><label>Erscheinungsjahr<input name="published_year" type="number" min="0" max="2100" /></label>
+          </div>
+          <label>Cover-URL<input name="cover_url" type="url" placeholder="https://…" /></label
+          ><button class="primary-button" type="submit">Zur Bibliothek hinzufügen</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="searchSheet" class="sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="eyebrow">In deiner Bibliothek</p>
+          <h2>Suchen & filtern</h2>
+        </div>
+        <button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button>
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2"></path></svg
+        ><input id="globalSearchInput" type="search" placeholder="Titel, Autor oder Schlagwort …" />
+      </div>
+      <div class="filter-groups">
+        <div class="filter-group">
+          <h3>Status</h3>
+          <div id="overlayStatusFilters" class="filter-row wrap"></div>
+        </div>
+        <div class="filter-group">
+          <h3>Autorinnen & Autoren</h3>
+          <div class="author-filter-controls">
+            <select id="authorSelect" class="select-field" aria-label="Autor filtern">
+              <option value="all">Alle Autoren</option></select
+            ><button class="small-button author-overview-button" data-action="open-authors">Übersicht</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h3>Format</h3>
+          <div id="formatFilters" class="filter-row wrap"></div>
+        </div>
+        <div class="filter-group">
+          <h3>Sortieren</h3>
+          <select id="sortSelect" class="select-field">
+            <option value="recent">Zuletzt hinzugefügt</option>
+            <option value="title">Titel A–Z</option>
+            <option value="author">Autor A–Z</option>
+            <option value="rating">Bewertung</option>
+            <option value="finished">Zuletzt gelesen</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary-button sticky-apply" data-action="apply-search">Anwenden</button>
+    </section>
+
+    <section id="authorsSheet" class="sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div id="authorsContent"></div>
+    </section>
+
+    <section id="metadataSheet" class="sheet metadata-sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div id="metadataContent"></div>
+    </section>
+    <section id="quotesSheet" class="sheet quotes-sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div id="quotesContent"></div>
+    </section>
+    <section id="quotesImportSheet" class="sheet quotes-sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div id="quotesImportContent"></div>
+    </section>
+    <input type="file" id="quotesFile" accept=".txt,.md,text/plain,text/markdown" hidden />
+    <input type="file" id="completeBackupFile" accept=".json,application/json" hidden />
+    <section id="settingsSheet" class="sheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="eyebrow">Synchronisation & Daten</p>
+          <h2>Einstellungen</h2>
+        </div>
+        <button class="icon-button" data-action="close-overlays" aria-label="Schließen">×</button>
+      </div>
+      <div id="syncStatusCard" class="settings-card"></div>
+      <details class="settings-card" id="authSettingsCard" open>
+        <summary>Konto und Anmeldung</summary>
+        <div id="authControls">
+          <p class="muted small">
+            Melde dich auf iPhone, iPad und Mac direkt mit deinem bestehenden Bookfolio-Konto an – ohne
+            E-Mail-Link.
+          </p>
+          <form id="passwordLoginForm" class="auth-password-form">
+            <label class="auth-field-label" for="passwordLoginEmail">E-Mail-Adresse</label>
+            <input
+              id="passwordLoginEmail"
+              type="email"
+              name="username"
+              autocomplete="username"
+              placeholder="deine@email.de"
+              required
+            />
+            <label class="auth-field-label" for="passwordLoginPassword">Passwort</label>
+            <input
+              id="passwordLoginPassword"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Dein Bookfolio-Passwort"
+              required
+            />
+            <button type="submit" class="primary-button auth-password-submit">Mit Passwort anmelden</button>
+          </form>
+          <p
+            id="passwordLoginFeedback"
+            class="muted small auth-feedback"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <p class="muted small auth-first-time-hint">
+            Noch kein Passwort festgelegt? Öffne Bookfolio in dem Browser, in dem du bereits angemeldet bist,
+            und lege es dort unter Einstellungen fest. <strong>Kein neues Konto erstellen.</strong>
+          </p>
+          <details class="auth-link-details auth-alternatives" id="authAlternativeDetails">
+            <summary>Andere Anmeldewege (E-Mail-Link oder Code)</summary>
+            <p class="muted small">
+              Nur erforderlich, wenn du dein Passwort noch nicht einrichten konntest. Magic Links werden aus
+              Mail meist in Safari statt in der Home-Bildschirm-App geöffnet.
+            </p>
+            <form id="authForm" class="auth-email-form">
+              <label class="auth-field-label" for="authEmail">E-Mail-Adresse</label>
+              <div class="inline-auth">
+                <input
+                  id="authEmail"
+                  type="email"
+                  placeholder="deine@email.de"
+                  autocomplete="email"
+                  required
+                /><button class="small-button" type="submit">E-Mail senden</button>
+              </div>
+            </form>
+            <div id="authVerifySection" class="auth-verify-section">
+              <form id="authOtpForm" class="auth-code-form">
+                <label class="auth-field-label" for="authOtpCode">Anmeldecode aus der E-Mail</label>
+                <div class="inline-auth">
+                  <input
+                    id="authOtpCode"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]{6,8}"
+                    minlength="6"
+                    maxlength="8"
+                    autocomplete="one-time-code"
+                    placeholder="6-stelliger Code"
+                    required
+                  /><button class="small-button" type="submit">Anmelden</button>
+                </div>
+              </form>
+              <p class="muted small auth-hint">
+                Bei der Supabase-Standard-E-Mail wird ein Link statt eines Zahlencodes versendet.
+              </p>
+              <details class="auth-link-details" id="authLinkDetails">
+                <summary>Stattdessen Magic Link einfügen</summary>
+                <p class="muted small">
+                  Den Link aus Mail lange gedrückt halten und kopieren, ohne ihn zu öffnen.
+                </p>
+                <form id="authLinkForm" class="auth-link-form">
+                  <textarea
+                    id="authLinkInput"
+                    rows="2"
+                    placeholder="https://…supabase.co/auth/v1/verify?…"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    required
+                  ></textarea>
+                  <button class="small-button" type="submit">Kopierten Link einlösen</button>
+                </form>
+              </details>
+              <p id="authFeedback" class="muted small auth-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+        </div>
+        <div id="passwordChangeSection" class="hidden">
+          <p class="muted small">
+            Du bist angemeldet. Lege hier ein Passwort für <strong>dieses bestehende Konto</strong> fest.
+            Danach funktioniert die Anmeldung auf dem Home-Bildschirm ganz ohne E-Mail.
+          </p>
+          <form id="passwordChangeForm" class="auth-password-form">
+            <label class="auth-field-label" for="passwordNew">Neues Passwort</label>
+            <input
+              id="passwordNew"
+              type="password"
+              name="new-password"
+              autocomplete="new-password"
+              minlength="12"
+              placeholder="Mindestens 12 Zeichen"
+              required
+            />
+            <label class="auth-field-label" for="passwordConfirm">Passwort bestätigen</label>
+            <input
+              id="passwordConfirm"
+              type="password"
+              name="confirm-password"
+              autocomplete="new-password"
+              minlength="12"
+              placeholder="Passwort wiederholen"
+              required
+            />
+            <button class="small-button" type="submit">Passwort festlegen / ändern</button>
+          </form>
+          <p
+            id="passwordChangeFeedback"
+            class="muted small auth-feedback"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </div>
+        <button id="signOutButton" class="text-button hidden" data-action="sign-out">Abmelden</button>
+      </details>
+      <details class="settings-card">
+        <summary>Daten sichern & übernehmen</summary>
+        <p class="muted small">
+          Der JSON-Import ergänzt deine Bibliothek, ohne vorhandene Bücher zu ersetzen. ISBN und Titel/Autor
+          werden auf Dubletten geprüft. Bei bestehender Anmeldung werden neue Bücher zu Supabase übertragen.
+        </p>
+        <div class="settings-actions">
+          <button class="small-button" data-action="export-json">JSON exportieren</button
+          ><label class="small-button file-label"
+            >Bücher importieren<input id="importFile" type="file" accept=".json,application/json" hidden
+          /></label>
+        </div>
+      </details>
+      <details class="settings-card">
+        <summary>Buchdaten & Kurzinhalt</summary>
+        <p class="muted small">
+          Fehlende Cover und Kurzbeschreibungen zuerst bei Apple Books suchen. Open Library ergänzt weitere
+          Buchdaten; Google Books ist nur eine zusätzliche Rückfallquelle. Abruffehler werden angezeigt. Deine
+          persönlichen Angaben bleiben unverändert. Pro Durchlauf werden höchstens 12 Bücher geprüft.
+        </p>
+        <div class="settings-actions">
+          <button class="small-button" data-meta-action="bulk">Fehlende Buchdaten ergänzen</button>
+        </div>
+        <p
+          id="metadataBatchStatus"
+          class="muted small metadata-progress"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </details>
+      <details class="settings-card">
+        <summary>Markierungen & Zitate</summary>
+        <p class="muted small">
+          Tolino-/Notulator-TXT oder Markdown aus Yomu importieren. Kapitel und Quellen bleiben erhalten.
+          Wiederholte Importe legen keine doppelten Zitate an.
+        </p>
+        <div class="settings-actions">
+          <button class="small-button" data-quote-action="pick-file">Markierungen importieren</button>
+        </div>
+      </details>
+      <details class="settings-card">
+        <summary>Vollständiges Backup</summary>
+        <p class="muted small">
+          Sichert Bücher <strong>und</strong> alle Zitate gemeinsam. Ein Import
+          <strong>ergänzt nur fehlende Einträge</strong>, überschreibt aber keine vorhandenen Daten und setzt
+          die Bibliothek nicht auf einen früheren Stand zurück.
+        </p>
+        <div class="settings-actions">
+          <button class="small-button" data-quote-action="export-full">Komplett sichern</button
+          ><label class="small-button file-label"
+            >Backup ergänzen<input type="file" accept=".json" id="backupProxyFile" hidden
+          /></label>
+        </div>
+      </details>
+      <details class="settings-card">
+        <summary>Über diese Version</summary>
+        <p class="muted small">
+          Entwicklungsstand · <span id="runtimeBuild">Programmcode wird geladen …</span>
+        </p>
+      </details>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="config.js?v=0.8.0-rc11-dev"></script>
+    <script src="quote-parser.js?v=0.8.0-rc11-dev"></script>
+    <script type="module" src="app.js?v=0.8.0-rc11-dev"></script>
+  </body>
 </html>

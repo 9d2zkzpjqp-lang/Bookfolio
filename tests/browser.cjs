@@ -1,0 +1,247 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const { randomUUID } = require('node:crypto');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const output = process.env.SCREENSHOTS;
+const fixture = {
+  format: 'meine-bibliothek-v06',
+  books: ['A', 'B'].map((notes) => ({
+    title: 'James',
+    author: 'Percival Everett',
+    notes,
+    id: randomUUID(),
+    rating: 4.5,
+    status: 'finished',
+    finished_at: '2026-03-01',
+  })),
+  quotes: [],
+};
+fixture.quotes.push({ id: randomUUID(), book_id: fixture.books[1].id, body: 'Zitat B' });
+let cloud = false;
+const server = http.createServer((req, res) => {
+  const file = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
+  if (
+    !/^[a-z0-9.-]+$/.test(file) ||
+    !fs.existsSync(path.join(root, file)) ||
+    !fs.statSync(path.join(root, file)).isFile()
+  ) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  res.setHeader(
+    'content-type',
+    {
+      js: 'text/javascript',
+      css: 'text/css',
+      html: 'text/html',
+      webmanifest: 'application/manifest+json',
+      png: 'image/png',
+      svg: 'image/svg+xml',
+    }[file.split('.').pop()] || 'text/plain',
+  );
+  res.end(
+    file === 'config.js'
+      ? 'window.BOOKSHELF_CONFIG=' +
+          JSON.stringify(
+            cloud
+              ? {
+                  supabaseUrl: 'https://example.invalid',
+                  supabasePublishableKey: 'mock',
+                  useDemoData: false,
+                  previewMode: true,
+                }
+              : { useDemoData: false },
+          )
+      : fs.readFileSync(path.join(root, file)),
+  );
+});
+async function run() {
+  const browser = await chromium.launch({
+    executablePath:
+      process.env.CHROMIUM || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+  });
+  try {
+    const errors = [];
+    const url = 'http://127.0.0.1:' + server.address().port + '/';
+    const page = async (init) => {
+      const p = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
+      p.setDefaultTimeout(4000);
+      p.on('dialog', (d) => d.accept());
+      p.on('pageerror', (err) => {
+        errors.push(err.message);
+        console.error(err.message);
+      });
+      await p.context().route('**/*', (r) => {
+        if (r.request().url().startsWith(url)) return r.continue();
+        if (r.request().url().startsWith('https://cdn.jsdelivr.net/'))
+          return r.fulfill({
+            contentType: 'text/javascript',
+            headers: { 'Access-Control-Allow-Origin': '*' },
+            body: `
+ const user={id:localStorage.second?'second':'a',email:'test@example.invalid'};
+ export function createClient(){return {auth:{
+ getSession:async()=>({data:{session:localStorage.out?null:{user}}}),onAuthStateChange(){},
+ signOut:async()=>{localStorage.out='yes';return {}}
+ },from(table){return {select(){return this},eq(){return this},order(){return this},
+ update(){throw Error('offline')},
+ range(){return {count:table==='books'?1:0,data:table==='books'?[{id:'b',title:localStorage.second?'Zweites Konto':'Privat',author:'Autor',user_id:user.id,updated_at:'v1',status:'reading'}]:[]}}}}}}
+ `,
+          });
+        return r.abort();
+      });
+      if (init) await p.addInitScript(init);
+      await p.goto(url);
+      return p;
+    };
+    const p = await page(async () => {
+      if (!sessionStorage.started) {
+        sessionStorage.started = 'yes';
+        await caches.open('bookfolio-v080-rc10');
+      }
+    });
+    await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await p.waitForFunction(async () => !(await caches.keys()).includes('bookfolio-v080-rc10'));
+    console.log('Legacy cache cleanup OK');
+    const restore = () =>
+      p.setInputFiles('#completeBackupFile', {
+        name: 'backup.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(fixture)),
+      });
+    await restore();
+    await p.waitForSelector('#bookGrid button:nth-child(2)');
+    const snapshot = () => p.evaluate(() => JSON.parse(localStorage['bookfolio-snapshot']));
+    const result = await snapshot();
+    assert.deepEqual(
+      result.books.map((b) => b.notes),
+      ['A', 'B'],
+    );
+    assert.equal(result.quotes[0].book_id, result.books[1].id);
+    await restore();
+    await p.waitForFunction(() =>
+      document.querySelector('#toast').textContent.includes('vollständig vorhanden'),
+    );
+    assert.deepEqual(await snapshot(), result);
+    console.log('Backup, separate editions and retry OK');
+    await p.waitForSelector('#toast.show', { state: 'hidden' });
+    const shot = async (name) => {
+      await p.waitForTimeout(330);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (output) await p.screenshot({ path: path.join(output, name + '.png') });
+    };
+    for (const [width, height] of [
+      [390, 844],
+      [820, 1180],
+      [1440, 900],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await shot(width + '-library');
+      await p.locator('.book-card').first().click();
+      await shot(width + '-book');
+      assert.match(await p.innerText('.rating-line'), /★★★★½.*4,5/);
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('.sheet.open').count(), 0);
+      await p.click('[data-action=open-settings]');
+      await shot(width + '-settings');
+      await p.keyboard.press('Escape');
+      await p.click('[data-nav=stats]');
+      await shot(width + '-stats');
+      await p.click('[data-nav=library]');
+      console.log(width, 'layout OK');
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator('.book-card').first().click();
+    await p.selectOption('#readingStatus', 'wishlist');
+    await p.waitForFunction(
+      () =>
+        document.querySelector('#libraryMeta').textContent.includes('1 dieses Jahr') ||
+        new Date().getFullYear() !== 2026,
+    );
+    await p.click('[data-quote-action=first-quote]');
+    await p.fill('#manualQuoteForm textarea', 'Erstes Zitat');
+    await p.click('#manualQuoteForm button');
+    await p.waitForSelector('.quotes-toolbar');
+    assert.equal((await snapshot()).quotes.length, 2);
+    await p.keyboard.press('Escape');
+    await p.locator('.book-card').first().click();
+    await p.click('[data-action=book-menu-toggle]');
+    await p.click('#bookMenu [data-action=edit-book]');
+    await p.selectOption('#editBookForm [name=rating]', '3.5');
+    await p.locator('#editBookForm').evaluate((f) => f.requestSubmit());
+    await p.waitForSelector('.rating-line');
+    assert.match(await p.innerText('.rating-line'), /3,5/);
+    await p.context().setOffline(true);
+    await p.reload();
+    await p.waitForSelector('.book-card');
+    console.log('Status, manual quote, editing and offline restart OK');
+    await p.close();
+    const limited = await page(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith('bookfolio-snapshot')) throw new DOMException('Full', 'QuotaExceededError');
+        return set.call(this, key, value);
+      };
+    });
+    await limited.click('.nav-new');
+    await limited.click('[data-add-mode=manual]');
+    await limited.fill('#manualAddForm [name=title]', 'Unbestätigt');
+    await limited.click('#manualAddForm button');
+    await limited.waitForFunction(() =>
+      document.querySelector('#toast').textContent.includes('Gerätespeicher'),
+    );
+    assert.equal(await limited.locator('.book-card').count(), 0);
+    await limited.close();
+    console.log('Storage error rollback OK');
+    cloud = true;
+    const c = await page(() => {
+      localStorage.setItem(
+        'meine-bibliothek-v02',
+        JSON.stringify([{ title: 'Fremdes Buch', user_id: 'other' }]),
+      );
+      localStorage.setItem(
+        'bookfolio-lokale-rettung-v080',
+        JSON.stringify({ books: [{ title: 'Fremd', user_id: 'other' }], quotes: [] }),
+      );
+    });
+    await c.waitForSelector('.book-card');
+    assert.equal(await c.locator('.recovery-notice').count(), 0);
+    assert.ok(!(await c.innerText('body')).includes('Fremdes Buch'));
+    await c.locator('.book-card').first().click();
+    await c.selectOption('#readingStatus', 'abandoned');
+    await c.keyboard.press('Escape');
+    await c.click('[data-action=open-settings]');
+    await c.waitForSelector('[data-retry]');
+    await c.reload();
+    await c.click('[data-action=open-settings]');
+    await c.waitForSelector('[data-retry]');
+    await Promise.all([c.waitForEvent('load'), c.click('#signOutButton')]);
+    assert.equal(await c.locator('.book-card').count(), 0);
+    assert.ok(!(await c.innerText('body')).includes('Privat'));
+    assert.equal(await c.locator('[data-retry]').count(), 0);
+    assert.ok(await c.evaluate(() => localStorage['meine-bibliothek-v02'].includes('Fremdes Buch')));
+    await c.evaluate(() => {
+      delete localStorage.out;
+      localStorage.second = 'yes';
+    });
+    await c.reload();
+    await c.waitForSelector('.book-card');
+    assert.match(await c.innerText('body'), /Zweites Konto/);
+    assert.equal(await c.locator('[data-retry]').count(), 0);
+    console.log('Offline draft persistence and sign-out OK');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+server.listen(0, '127.0.0.1', () =>
+  run()
+    .catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    })
+    .finally(() => server.close()),
+);
